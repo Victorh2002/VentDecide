@@ -1,15 +1,18 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import BotaoVoltar from '../components/botaoVoltar';
 import Botao from '../components/botao';
 import InputTexto from '../components/inputTexto'
 import InputData from '../components/inputData'
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AuthContext } from '../contexts/AuthContext';
 
 export function CasoEstudoScreen({ navigation }) {
     const handleVoltarPress = () => {
         navigation.goBack();
     };
+
+    const { count } = useContext(AuthContext);
 
     return (
         <SafeAreaView style={styles.background}>

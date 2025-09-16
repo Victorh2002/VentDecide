@@ -22,8 +22,8 @@ const InputData = ({ style }) => {
                     label="Data de Nascimento"
                     value={date.toLocaleDateString('pt-BR')}
                     editable={false}
-                    onPressIn={() => {console.log("teste")}} // Aciona o seletor ao tocar
                     style={style}
+                    mode="outlined"
                 />
             </TouchableOpacity>
             {showPicker && (

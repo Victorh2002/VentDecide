@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import BotaoVoltar from '../components/botaoVoltar';
-import { Botao } from '../components/botao';
+import Botao from '../components/botao';
+import InputTexto from '../components/inputTexto'
+import { AuthContext } from '../contexts/AuthContext';
 
 export function MenuScreen({ navigation }) {
     const handleVoltarPress = () => {
@@ -11,6 +13,8 @@ export function MenuScreen({ navigation }) {
     const handleCasoEstudoPress = () => {
         navigation.navigate('CasoEstudo');
     };
+
+    const { count, increment } = useContext(AuthContext);
 
     return (
         <View style={styles.container}>
