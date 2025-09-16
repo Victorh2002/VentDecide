@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import BotaoVoltar from '../components/botaoVoltar';
 import Botao from '../components/botao';
@@ -14,11 +14,23 @@ export function MenuScreen({ navigation }) {
         navigation.navigate('CasoEstudo');
     };
 
-    const { count, increment } = useContext(AuthContext);
+    const handleLogout = () => {
+        logout();
+        navigation.navigate('Home');
+    };
+
+    useEffect(() => {
+        if (token == null) {
+            navigation.navigate('Home');
+        }
+    }, []);
+
+    const { isLoggedIn, logout, token } = useContext(AuthContext);
 
     return (
         <View style={styles.container}>
             <BotaoVoltar onPress={handleVoltarPress} style={styles.botaoVoltar}/>
+            <Botao style={styles.botaoTop} textoBotao="Logout" corBotao="#14AE5C" onPress={handleLogout}/>
             <Botao style={styles.botaoTop} textoBotao="Novo Caso de Estudo" corBotao="#14AE5C" onPress={handleCasoEstudoPress}/>
             <Botao style={styles.botaoBottom} textoBotao="Caso de Estudo Salvos" corBotao="#14AE5C" onPress={handleVoltarPress}/>
         </View>

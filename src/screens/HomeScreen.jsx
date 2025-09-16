@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { StyleSheet, View, Image } from 'react-native';
 import Botao from "../components/botao";
 import InputTexto from '../components/inputTexto'
@@ -12,10 +12,16 @@ export function HomeScreen({navigation}) {
         navigation.navigate('Menu');
     };
 
-    const handleLogin  = () => {
-        login("joao.teste@hospital.com", "senha123");
-        console.log(token);
+    const handleLogin = async () => {
+        await login(email, password);
+        handleEntrarPress();
     };
+
+    useEffect(() => {
+        if (token != null) {
+            navigation.navigate('Menu');
+        }
+    }, []);
 
     const { login, token } = useContext(AuthContext);
 
@@ -25,7 +31,7 @@ export function HomeScreen({navigation}) {
             <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input} value={email} onChangeText={setEmail}/>
             <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.inputSenha} value={password} onChangeText={setPassword}/>
             <Botao style={styles.botao} textoBotao="Entrar" corBotao="#767676" onPress={handleLogin}/>
-            <Botao style={styles.botao} textoBotao="Cadastro" corBotao="#14AE5C" onPress={handleEntrarPress}/>
+            <Botao style={styles.botao} textoBotao="Cadastro" corBotao="#14AE5C"/>
         </View>
     );
 }
