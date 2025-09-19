@@ -1,27 +1,53 @@
-import { StyleSheet, View, Image, Alert } from 'react-native';
+import React, { useContext } from 'react';
+import { View, ActivityIndicator } from 'react-native';
+import { PaperProvider } from 'react-native-paper';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-// Importe suas telas
+import { AuthProvider, AuthContext } from './src/contexts/AuthContext';
 import { HomeScreen } from './src/screens/HomeScreen';
+import { CadastroScreen } from './src/screens/CadastroScreen';
 import { MenuScreen } from './src/screens/MenuScreen';
-import { CasoEstudoScreen } from './src/screens/CasoEstudoScreen'
-import { AuthProvider } from './src/contexts/AuthContext';
+import { CasoEstudoScreen } from './src/screens/CasoEstudoScreen';
 
 const Stack = createNativeStackNavigator();
 
-function App() {
+const AppNavigator = () => {
+    const { isLoading, token } = useContext(AuthContext);
+
+    if (isLoading) {
+        return (
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                <ActivityIndicator size="large" />
+            </View>
+        );
+    }
+
     return (
-        <AuthProvider>
-            <NavigationContainer>
-                <Stack.Navigator initialRouteName="Home" screenOptions={{ headerShown: false }}>
-                    <Stack.Screen name="Home" component={HomeScreen} />
-                    <Stack.Screen name="Menu" component={MenuScreen} />
-                    <Stack.Screen name="CasoEstudo" component={CasoEstudoScreen} />
-                </Stack.Navigator>
-            </NavigationContainer>
-        </AuthProvider>
+        <NavigationContainer>
+            <Stack.Navigator screenOptions={{ headerShown: false }}>
+                {token == null ? (
+                    <>
+                        <Stack.Screen name="Home" component={HomeScreen} />
+                        <Stack.Screen name="Cadastro" component={CadastroScreen} />
+                    </>
+                ) : (
+                    <>
+                        <Stack.Screen name="Menu" component={MenuScreen} />
+                        <Stack.Screen name="CasoEstudo" component={CasoEstudoScreen} />
+                    </>
+                )}
+            </Stack.Navigator>
+        </NavigationContainer>
+    );
+};
+
+export default function App() {
+    return (
+        <PaperProvider>
+            <AuthProvider>
+                <AppNavigator />
+            </AuthProvider>
+        </PaperProvider>
     );
 }
-
-export default App;

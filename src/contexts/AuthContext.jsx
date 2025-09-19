@@ -3,10 +3,8 @@ import axios from 'axios';
 import { jwtDecode } from 'jwt-decode';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// 1. Cria o "cofre" (o Contexto)
 export const AuthContext = createContext();
 
-// 2. Cria o componente "Provedor" que vai gerenciar os dados
 export const AuthProvider = ({ children }) => {
     const [token, setToken] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -49,7 +47,6 @@ export const AuthProvider = ({ children }) => {
             if (storedToken) {
                 const decodedToken = jwtDecode(storedToken);
 
-                print(storedToken);
                 if (decodedToken.exp * 1000 < Date.now()) {
                     console.log("Token expirado, limpando...");
                     await AsyncStorage.removeItem('userToken'); 
@@ -65,8 +62,6 @@ export const AuthProvider = ({ children }) => {
         } finally {
             setIsLoading(false);
         }
-
-        console.log("teste");
     };
 
     useEffect(() => {

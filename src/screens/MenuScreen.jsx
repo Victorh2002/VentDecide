@@ -1,13 +1,17 @@
 import React, { useContext, useEffect } from 'react';
+import { CommonActions } from '@react-navigation/native';
 import { View, Text, StyleSheet } from 'react-native';
 import BotaoVoltar from '../components/botaoVoltar';
+import BotaoLogout from '../components/botaoLogout';
 import Botao from '../components/botao';
 import InputTexto from '../components/inputTexto'
 import { AuthContext } from '../contexts/AuthContext';
 
 export function MenuScreen({ navigation }) {
+    const { logout, token } = useContext(AuthContext);
+
     const handleVoltarPress = () => {
-        navigation.goBack();
+        console.log(token);
     };
 
     const handleCasoEstudoPress = () => {
@@ -16,21 +20,11 @@ export function MenuScreen({ navigation }) {
 
     const handleLogout = () => {
         logout();
-        navigation.navigate('Home');
     };
-
-    useEffect(() => {
-        if (token == null) {
-            navigation.navigate('Home');
-        }
-    }, []);
-
-    const { isLoggedIn, logout, token } = useContext(AuthContext);
 
     return (
         <View style={styles.container}>
-            <BotaoVoltar onPress={handleVoltarPress} style={styles.botaoVoltar}/>
-            <Botao style={styles.botaoTop} textoBotao="Logout" corBotao="#14AE5C" onPress={handleLogout}/>
+            <BotaoLogout onPress={handleLogout} style={styles.botaoLogout}/>
             <Botao style={styles.botaoTop} textoBotao="Novo Caso de Estudo" corBotao="#14AE5C" onPress={handleCasoEstudoPress}/>
             <Botao style={styles.botaoBottom} textoBotao="Caso de Estudo Salvos" corBotao="#14AE5C" onPress={handleVoltarPress}/>
         </View>
@@ -55,8 +49,16 @@ const styles = StyleSheet.create({
     },
     botaoVoltar: {
         position: "absolute",
-        top: 20, // Usar valores fixos é mais seguro para posição absoluta
+        top: 20, 
         left: 15,
+        width: 50,
+        height: 50,
+        borderRadius: 50
+    },
+    botaoLogout: {
+        position: "absolute",
+        top: 20, 
+        right: 15,
         width: 50,
         height: 50,
         borderRadius: 50
