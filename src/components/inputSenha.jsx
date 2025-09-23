@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { TextInput } from 'react-native-paper';
 
-const inputSenha = ({ label, style, placeholder, value, onChangeText, right }) => {
+const inputSenha = ({ label, style, placeholder, value, onChangeText }) => {
     return (
         <TextInput 
             label={label} 

@@ -6,13 +6,16 @@ import InputTexto from '../components/inputTexto'
 import InputData from '../components/inputData'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthContext } from '../contexts/AuthContext';
+import { CasoContext } from '../contexts/CasoContext';
 
 export function CasoEstudoScreen({ navigation }) {
+    const { count } = useContext(AuthContext);
+    const { casoAtual, limparCaso } = useContext(CasoContext);
+
     const handleVoltarPress = () => {
+        limparCaso();
         navigation.goBack();
     };
-
-    const { count } = useContext(AuthContext);
 
     return (
         <SafeAreaView style={styles.background}>

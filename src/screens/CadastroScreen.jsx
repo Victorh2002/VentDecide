@@ -1,29 +1,52 @@
-import React, { useContext, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
 import BotaoVoltar from '../components/botaoVoltar';
 import Botao from '../components/botao';
-import InputTexto from '../components/inputTexto'
-import InputData from '../components/inputData'
+import InputTexto from '../components/inputTexto';
+import InputSenha from '../components/inputSenha';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DropdownComponent from '../components/dropdown';
-
-const listaDeCargos = [
-        { label: 'Médico', value: 'medico' },
-        { label: 'Fisioterapeuta', value: 'fisioterapeuta' },
-        { label: 'Enfermagem', value: 'enfermagem' },
-        { label: 'Outro', value: 'outro' },
-    ];
+import { authService } from '../services/authService'
 
 export function CadastroScreen({ navigation }) {
+
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
+    const [role, setRole] = useState(null);
+    const [professionalId, setProfessionalId] = useState('');
+    const [institution, setInstitution] = useState('');
+    const [gender, setGender] = useState(null);
+    const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+
     const handleVoltarPress = () => {
         navigation.goBack();
     };
 
-    const [cargo, setCargo] = useState(null);
+    const handleCadastro = async () => {
+        if (password !== confirmPassword) {
+            Alert.alert("Erro", "As senhas não coincidem!");
+            return;
+        }
 
+        const dadosDoCadastro = {
+            name,
+            email,
+            role,
+            professionalId,
+            institution,
+            gender,
+            password,
+        };
 
-    const handleteste = () => {
-        console.log(cargo);
+        try {
+            await authService.cadastrar(dadosDoCadastro);
+            Alert.alert("Sucesso!", "Cadastro realizado com sucesso. Agora você pode fazer o login.");
+            navigation.goBack(); // Volta para a tela de login
+        } catch (error) {
+            const errorMessage = error.response?.data?.error || "Não foi possível realizar o cadastro. Tente novamente.";
+            Alert.alert("Erro no Cadastro", errorMessage);
+        }
     };
 
     const listaDeCargos = [
@@ -33,31 +56,43 @@ export function CadastroScreen({ navigation }) {
         { label: 'Outro', value: 'outro' },
     ];
 
+    const listaDeGeneros = [
+        { label: 'Masculino', value: 'masculino' },
+        { label: 'Feminino', value: 'feminino' },
+        { label: 'Prefiro não informar', value: 'nao-informado' },
+        { label: 'Outro', value: 'outro' },
+    ];
+
     return (
         <SafeAreaView style={styles.background}>
-            <BotaoVoltar onPress={handleteste} style={styles.botaoVoltar}/>
+            <BotaoVoltar onPress={handleVoltarPress} style={styles.botaoVoltar}/>
             <ScrollView 
                 contentContainerStyle={styles.container}
                 keyboardShouldPersistTaps="handled"
             >
                 <View style={styles.formContainer}>
                     <Text style={styles.title}>Cadastro</Text>
-                    <Text style={styles.text}>Dados Demográficos</Text>
-                    <InputData style={styles.inputData}/>
-                    <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input}/>
-                    <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input}/>
+                    <InputTexto label="Nome" placeholder="Digite o Nome Completo" style={styles.input} value={name} onChangeText={setName}/>
+                    <InputTexto label="Email" placeholder="Digite o Email" style={styles.input} value={email} onChangeText={setEmail}/>
                     <DropdownComponent
                         data={listaDeCargos}
                         label="Função/Cargo"
-                        value={cargo}
-                        onChange={setCargo} // Passa a função 'setCargo' diretamente
+                        value={role}
+                        onChange={setRole} // Passa a função 'setCargo' diretamente
                     />
-                    <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input}/>
-                    <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input}/>
-                    <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input}/>
-                    <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input}/>
-                    <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input}/>
-                    <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input}/>
+                    <InputTexto label="Registro Professional" placeholder="Digite o Código" style={styles.input} value={professionalId} onChangeText={setProfessionalId}/>
+                    <InputTexto label="Instituição" placeholder="Digite o Nome da Instituição" style={styles.input} value={institution} onChangeText={setInstitution}/>
+                    <DropdownComponent
+                        data={listaDeGeneros}
+                        label="Gênero"
+                        value={gender}
+                        onChange={setGender} // Passa a função 'setCargo' diretamente
+                    />
+                    <InputSenha label="Senha" placeholder="Digite a Senha" style={styles.input} value={password} onChangeText={setPassword}/>
+                    <InputSenha label="Confirmar Senha" placeholder="Digite novamente a Senha" style={styles.input} value={confirmPassword} onChangeText={setConfirmPassword}/>
+                    <View style={styles.containerBotao}>
+                        <Botao style={styles.botao} textoBotao="Cadastrar-se" corBotao="#14AE5C" onPress={handleCadastro}/>
+                    </View>
                 </View>
             </ScrollView>
         </SafeAreaView>
@@ -85,10 +120,13 @@ const styles = StyleSheet.create({
         fontSize: 20,
         marginBottom: 30,
     },
-    botaoTop: {
-        width: '60%',
+    botao: {
+        width: '100%',
         borderRadius: 8,
-        top: "-10%",
+    },
+    containerBotao: {
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     botaoVoltar: {
         position: "absolute",

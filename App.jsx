@@ -5,6 +5,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { AuthProvider, AuthContext } from './src/contexts/AuthContext';
+import { CasoProvider } from './src/contexts/CasoContext';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { CadastroScreen } from './src/screens/CadastroScreen';
 import { MenuScreen } from './src/screens/MenuScreen';
@@ -46,7 +47,9 @@ export default function App() {
     return (
         <PaperProvider>
             <AuthProvider>
-                <AppNavigator />
+                <CasoProvider>
+                    <AppNavigator />
+                </CasoProvider>
             </AuthProvider>
         </PaperProvider>
     );

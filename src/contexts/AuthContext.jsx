@@ -2,6 +2,7 @@ import React, { createContext, useState, useEffect } from 'react';
 import axios from 'axios';
 import { jwtDecode } from 'jwt-decode';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { authService } from '../services/authService'
 
 export const AuthContext = createContext();
 
@@ -19,10 +20,8 @@ export const AuthProvider = ({ children }) => {
 
     const login = async (email, password) => {
         try {
-            const response = await axios.post("https://electric-amoeba-light.ngrok-free.app/api/user/login", {
-                email: email, 
-                password: password
-            });
+            console.log("Tentando fazer login para:", email);
+            const response = await authService.login(email, password);
             
             const newToken = response.data.token
             console.log(newToken);
