@@ -1,5 +1,6 @@
-import React, { useContext } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import React, { useContext, useState, useCallback } from 'react';
+import { View, Text, StyleSheet, ScrollView, BackHandler } from 'react-native'; 
+import { useFocusEffect } from '@react-navigation/native'; 
 import BotaoVoltar from '../components/botaoVoltar';
 import Botao from '../components/botao';
 import InputTexto from '../components/inputTexto'
@@ -10,34 +11,61 @@ import { CasoContext } from '../contexts/CasoContext';
 
 export function CasoEstudoScreen({ navigation }) {
     const { count } = useContext(AuthContext);
-    const { casoAtual, limparCaso } = useContext(CasoContext);
+    const { limparCaso, casoAtual } = useContext(CasoContext);
+
+    const [passo, setPasso] = useState(1);
+    const TOTAL_PASSOS = 4;
+
+    const proximoPasso = () => setPasso(p => Math.min(p + 1, TOTAL_PASSOS));
+    const passoAnterior = () => setPasso(p => Math.max(p - 1, 1));
 
     const handleVoltarPress = () => {
         limparCaso();
         navigation.goBack();
     };
 
+    const handleBack = () => {
+        if (passo > 1) {
+            passoAnterior();
+            return true;
+        } else {
+            limparCaso();
+            navigation.goBack();
+            return false;
+        }
+    };
+
+    useFocusEffect(
+        useCallback(() => {
+            const subscription = BackHandler.addEventListener('hardwareBackPress', handleBack);
+            return () => subscription.remove();
+        }, [passo])
+    );
+
+    const renderizarPasso = () => {
+        switch (passo) {
+            case 1:
+                return <Text>Passo 1</Text>;
+            case 2:
+                return <Text>Passo 2</Text>;
+            case 3:
+                return <Text>Passo 3</Text>;
+            case 4:
+                return <Text>Passo 4</Text>;
+            default:
+                return null;
+        }
+    };
+
     return (
         <SafeAreaView style={styles.background}>
-            <BotaoVoltar onPress={handleVoltarPress} style={styles.botaoVoltar}/>
+            <BotaoVoltar onPress={handleBack} style={styles.botaoVoltar}/>
             <ScrollView 
                 contentContainerStyle={styles.container}
                 keyboardShouldPersistTaps="handled"
             >
-                <View style={styles.formContainer}>
-                    <Text style={styles.title}>Caso de Estudo 1</Text>
-                    <Text style={styles.text}>Dados Demográficos</Text>
-                    <InputData style={styles.inputData}/>
-                    <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input}/>
-                    <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input}/>
-                    <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input}/>
-                    <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input}/>
-                    <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input}/>
-                    <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input}/>
-                    <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input}/>
-                    <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input}/>
-                    <InputTexto label="Altura" placeholder="Digite a Altura (em cm)" style={styles.input}/>
-                </View>
+                {renderizarPasso()}
+                <Botao style={styles.botao} textoBotao="Entrar" corBotao="#767676" onPress={proximoPasso}/>
             </ScrollView>
         </SafeAreaView>
     );
@@ -68,6 +96,11 @@ const styles = StyleSheet.create({
         width: '60%',
         borderRadius: 8,
         top: "-10%",
+    },
+    botao: {
+        width: '50%',
+        borderRadius: 8,
+        marginBottom: 31
     },
     botaoVoltar: {
         position: "absolute",

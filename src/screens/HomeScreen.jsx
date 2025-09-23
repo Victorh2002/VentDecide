@@ -1,5 +1,4 @@
-import React, { useContext, useState, useCallback } from 'react'; // 1. Importe o useCallback
-import { CommonActions, useFocusEffect } from '@react-navigation/native'; // 2. Importe o useFocusEffect
+import React, { useContext, useState } from 'react';
 import { StyleSheet, View, Image, Alert } from 'react-native';
 import Botao from "../components/botao";
 import InputTexto from '../components/inputTexto'

@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { View, ActivityIndicator } from 'react-native';
-import { PaperProvider } from 'react-native-paper';
+import { PaperProvider, MD3DarkTheme, MD3LightTheme } from 'react-native-paper';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
@@ -43,9 +43,23 @@ const AppNavigator = () => {
     );
 };
 
+const AppTheme = {
+    ...MD3LightTheme,
+    colors: {
+        ...MD3LightTheme.colors,
+        primary: '#14AE5C',      // Seu verde principal
+        background: '#FFFFFF',   // Fundo sempre branco
+        surface: '#F5F5F5',      // Cor de fundo para componentes como cards e inputs
+        text: '#1E1E1E',         // Cor do texto principal
+        onSurface: '#1E1E1E',    // Cor de texto/ícones em cima de 'surface'
+        // Adicione outras customizações de cor que desejar
+    },
+};
+
 export default function App() {
+    
     return (
-        <PaperProvider>
+        <PaperProvider theme={AppTheme}>
             <AuthProvider>
                 <CasoProvider>
                     <AppNavigator />
