@@ -1,27 +1,65 @@
-import React, { useContext, useState, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, BackHandler } from 'react-native'; 
+import React, { useState, useContext, useCallback, useRef, useEffect } from 'react';
+import { View, Text, StyleSheet, ScrollView, BackHandler, Alert } from 'react-native'; 
 import { useFocusEffect } from '@react-navigation/native'; 
 import BotaoVoltar from '../components/botaoVoltar';
+import BotaoLogout from '../components/botaoLogout';
 import Botao from '../components/botao';
-import InputTexto from '../components/inputTexto'
-import InputData from '../components/inputData'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthContext } from '../contexts/AuthContext';
 import { CasoContext } from '../contexts/CasoContext';
 
+import { FormIndentificacao } from '../components/forms/FormIndentificacao';
+import { FormMotivosIntubacao } from '../components/forms/FormMotivosIntubação';
+import { FormGasometria } from '../components/forms/FormGasometria';
+import { FormParametrosVentilador } from '../components/forms/FormParametrosVentilador';
+
 export function CasoEstudoScreen({ navigation }) {
     const { count } = useContext(AuthContext);
-    const { limparCaso, casoAtual } = useContext(CasoContext);
+    const { limparCaso, atualizarCaso, casoAtual } = useContext(CasoContext);
 
-    const [passo, setPasso] = useState(1);
+    const [historicoPassos, setHistoricoPassos] = useState([1]);
+    const [showProximoBotao, setShowProximoBotao] = useState(true);
+    const passo = historicoPassos[historicoPassos.length - 1];
+
     const TOTAL_PASSOS = 4;
+    const scrollViewRef = useRef(null);
 
-    const proximoPasso = () => setPasso(p => Math.min(p + 1, TOTAL_PASSOS));
-    const passoAnterior = () => setPasso(p => Math.max(p - 1, 1));
+    const alerta = () => {
+        Alert.alert(
+            "Gasometria",
+            "O paciente possui gasometria anterior?",
+            [
+                {
+                    text: "Sim",
+                    onPress: () => setHistoricoPassos(hist => [...hist, 3])
+                },
+                {
+                    text: "Não",
+                    onPress: () => setHistoricoPassos(hist => [...hist, 4])
+                }
+            ]
+        );
+    }
 
-    const handleVoltarPress = () => {
-        limparCaso();
-        navigation.goBack();
+    const proximoPasso = () => {
+        if (passo === 2) {
+            alerta();
+        } else {
+            const proximo = Math.min(passo + 1, TOTAL_PASSOS);
+            if (proximo !== passo) {
+                setHistoricoPassos(hist => [...hist, proximo]);
+            }
+        }
+    };
+
+    const passoAnterior = () => {
+        if (historicoPassos.length > 1) {
+            setHistoricoPassos(hist => hist.slice(0, -1));
+        }
+    };
+
+    const handleLogout = () => {
+        logout();
     };
 
     const handleBack = () => {
@@ -35,6 +73,12 @@ export function CasoEstudoScreen({ navigation }) {
         }
     };
 
+    const handleSalvar = () => {
+        atualizarCaso(casoAtual.id);
+        limparCaso();
+        navigation.goBack();
+    }
+
     useFocusEffect(
         useCallback(() => {
             const subscription = BackHandler.addEventListener('hardwareBackPress', handleBack);
@@ -42,16 +86,28 @@ export function CasoEstudoScreen({ navigation }) {
         }, [passo])
     );
 
+    useEffect(() => {
+        if (scrollViewRef.current) {
+            scrollViewRef.current.scrollTo({ y: 0, animated: true });
+        }
+
+        if (passo !== 3) {
+            setShowProximoBotao(true);
+        } else {
+            setShowProximoBotao(false);
+        }
+    }, [passo]);
+
     const renderizarPasso = () => {
         switch (passo) {
             case 1:
-                return <Text>Passo 1</Text>;
+                return <FormIndentificacao/>;
             case 2:
-                return <Text>Passo 2</Text>;
+                return <FormMotivosIntubacao/>;
             case 3:
-                return <Text>Passo 3</Text>;
+                return <FormGasometria onCalculoCompleto={() => setShowProximoBotao(true)}/>;
             case 4:
-                return <Text>Passo 4</Text>;
+                return <FormParametrosVentilador/>
             default:
                 return null;
         }
@@ -60,12 +116,20 @@ export function CasoEstudoScreen({ navigation }) {
     return (
         <SafeAreaView style={styles.background}>
             <BotaoVoltar onPress={handleBack} style={styles.botaoVoltar}/>
-            <ScrollView 
+            <BotaoLogout onPress={handleLogout} style={styles.botaoLogout}/>
+            <ScrollView
+                ref={scrollViewRef} 
                 contentContainerStyle={styles.container}
                 keyboardShouldPersistTaps="handled"
             >
                 {renderizarPasso()}
-                <Botao style={styles.botao} textoBotao="Entrar" corBotao="#767676" onPress={proximoPasso}/>
+                {showProximoBotao && passo < TOTAL_PASSOS && (
+                    <Botao style={styles.botao} textoBotao="Próximo" corBotao="#14AE5C" onPress={proximoPasso}/>
+                )}
+
+                {passo === TOTAL_PASSOS && (
+                    <Botao style={styles.botao} textoBotao="Salvar Caso" corBotao="#14AE5C" onPress={handleSalvar}/>
+                )}
             </ScrollView>
         </SafeAreaView>
     );
@@ -92,20 +156,25 @@ const styles = StyleSheet.create({
         fontSize: 20,
         marginBottom: 30,
     },
-    botaoTop: {
-        width: '60%',
-        borderRadius: 8,
-        top: "-10%",
-    },
     botao: {
-        width: '50%',
+        width: '90%',
         borderRadius: 8,
-        marginBottom: 31
+        margin: "auto",
+        marginTop: 10
     },
     botaoVoltar: {
         position: "absolute",
         top: 20,
         left: 15,
+        width: 50,
+        height: 50,
+        borderRadius: 50,
+        zIndex: 1
+    },
+    botaoLogout: {
+        position: "absolute",
+        top: 20, 
+        right: 15,
         width: 50,
         height: 50,
         borderRadius: 50,

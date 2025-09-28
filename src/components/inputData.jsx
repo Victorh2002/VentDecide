@@ -3,15 +3,16 @@ import { View, StyleSheet, Platform, TouchableOpacity } from 'react-native';
 import { TextInput, PaperProvider, Button } from 'react-native-paper';
 import DateTimePicker from '@react-native-community/datetimepicker';
 
-const InputData = ({ style }) => {
+const InputData = ({ style, value, onChange: onDateChange }) => {
     const [showPicker, setShowPicker] = useState(false);
-    const [date, setDate] = useState(new Date());
+    
+    const currentDate = value instanceof Date ? value : new Date();
 
-    const onChange = (event, selectedDate) => {
+    const onChangeInternal = (event, selectedDate) => {
         setShowPicker(false);
-        
+
         if (selectedDate) {
-            setDate(selectedDate);
+            onDateChange(selectedDate);
         }
     };
 
@@ -20,18 +21,19 @@ const InputData = ({ style }) => {
             <TouchableOpacity activeOpacity={0.8} onPress={() => setShowPicker(true)}>
                 <TextInput
                     label="Data de Nascimento"
-                    value={date.toLocaleDateString('pt-BR')}
+                    value={value ? value.toLocaleDateString('pt-BR') : ''}
                     editable={false}
                     style={style}
                     mode="outlined"
+                    right={<TextInput.Icon icon="calendar" />}
                 />
             </TouchableOpacity>
             {showPicker && (
                 <DateTimePicker
                     mode="date"
                     display="default"
-                    value={date}
-                    onChange={onChange}
+                    value={currentDate}
+                    onChange={onChangeInternal}
                 />
             )}
         </View>

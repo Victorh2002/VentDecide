@@ -10,7 +10,12 @@ const deletarCaso = (idCaso) => {
     return axios.delete(`${API_URL}/${idCaso}`);
 };
 
+const atualizarCaso = (idCaso, caso) => {
+    return axios.put(`${API_URL}/${idCaso}`, caso);
+}
+
 export const casoService = {
     todosCasos,
-    deletarCaso
+    deletarCaso,
+    atualizarCaso
 };

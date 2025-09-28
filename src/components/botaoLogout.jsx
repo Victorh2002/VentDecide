@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconButton, MD3Colors } from 'react-native-paper';
+import { IconButton } from 'react-native-paper';
 
 const BotaoLogout = ({ onPress, style }) => (
     <IconButton

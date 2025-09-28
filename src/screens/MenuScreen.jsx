@@ -13,10 +13,9 @@ export function MenuScreen({ navigation }) {
 
     useFocusEffect(
         useCallback(() => {
-            console.log("Tela de Menu em foco, buscando casos...", token);
             todosCasos();
 
-            return () => console.log("Tela de Menu perdeu o foco.");
+            return;
         }, []) 
     );
 
