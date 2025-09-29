@@ -43,8 +43,6 @@ export function FormGasometria({onCalculoCompleto}){
             anionGap: anionGapResult,
             acidBaseStatus: acidBaseStatusResult,
         });
-
-        console.log(casoAtual);
         
         if (onCalculoCompleto) {
             onCalculoCompleto();

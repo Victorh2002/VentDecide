@@ -14,8 +14,13 @@ const atualizarCaso = (idCaso, caso) => {
     return axios.put(`${API_URL}/${idCaso}`, caso);
 }
 
+const inserirCaso = (caso) => {
+    return axios.post(`${API_URL}/`, caso);
+}
+
 export const casoService = {
     todosCasos,
     deletarCaso,
-    atualizarCaso
+    atualizarCaso,
+    inserirCaso
 };

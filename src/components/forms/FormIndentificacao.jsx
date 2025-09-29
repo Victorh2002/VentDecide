@@ -1,10 +1,11 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { RadioButton, Checkbox } from 'react-native-paper';
+import { RadioButton, Checkbox, IconButton } from 'react-native-paper';
 import InputTexto from '../inputTexto'
 import InputData from '../inputData'
 import { CasoContext } from '../../contexts/CasoContext';
 import { calculosService } from '../../utils/calculosService';
+import EditNameDialog from '../editNameDialog';
 
 const CONDICOES_PREVIAS = [
     { key: 'DPOC', label: 'DPOC' },
@@ -21,6 +22,7 @@ export function FormIndentificacao(){
 
     const [showOutroInput, setShowOutroInput] = useState(false);
     const [auxOutro, setAuxOutro] = useState('');
+    const [isDialogVisible, setIsDialogVisible] = useState(false);
 
     const handleCheckboxChange = (conditionKey) => {
         const currentConditions = casoAtual.previousConditions || [];
@@ -49,6 +51,12 @@ export function FormIndentificacao(){
         }
     };
 
+    const handleSaveName = (novoNome) => {
+        if (novoNome.trim() !== '') {
+            atualizarDadosCaso({ caseName: novoNome.trim() });
+        }
+    };
+
     useEffect(() => {
         if (casoAtual.otherConditions) {
             setShowOutroInput(true);
@@ -61,7 +69,14 @@ export function FormIndentificacao(){
 
     return (
         <View style={styles.formContainer}>
-            <Text style={styles.title}>{casoAtual.caseName}</Text>
+            <View style={styles.titleContainer}>
+                <Text style={styles.title}>{casoAtual.caseName || 'Novo Caso'}</Text>
+                <IconButton
+                    icon="pencil-outline"
+                    size={30}
+                    onPress={() => setIsDialogVisible(true)}
+                />
+            </View>
             <Text style={styles.text}>Identificação do Caso</Text>
             <InputTexto
                 label="Código do Prontuário"
@@ -153,6 +168,13 @@ export function FormIndentificacao(){
                     atualizarDadosCaso({ sedationBlocker: !casoAtual.sedationBlocker });
                 }}
             />
+
+            <EditNameDialog
+                visible={isDialogVisible}
+                onDismiss={() => setIsDialogVisible(false)}
+                onSave={handleSaveName}
+                initialValue={casoAtual.caseName}
+            />
         </View>
     );
 }
@@ -160,6 +182,18 @@ export function FormIndentificacao(){
 const styles = StyleSheet.create({
     container: {
         padding: 20,
+    },
+    titleContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginBottom: 10,
+        marginRight: 40
+    },
+    title: {
+        fontSize: 28,
+        fontWeight: "bold",
+        flex: 1,
     },
     radioButtonRow: {
         flexDirection: 'row',

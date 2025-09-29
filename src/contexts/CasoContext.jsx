@@ -6,6 +6,7 @@ import { casoService } from '../services/casoService';
 export const CasoContext = createContext();
 
 const CASO_INICIAL = {
+    id: null,
     caseName: '',
     // --- Tela: Identificação do Paciente ---
     patientIdentifier: '',
@@ -92,6 +93,7 @@ export const CasoProvider = ({ children }) => {
         setIsLoadingCaso(true);
         try {
             const dadosParaEnviar = { ...casoAtual };
+            delete dadosParaEnviar.id;
 
             const camposNumericos = [
                 'height', 'ph', 'paco2', 'pao2', 'hco3', 'be', 'sao2', 'na', 'cl',
@@ -113,8 +115,40 @@ export const CasoProvider = ({ children }) => {
             await todosCasos();
 
         } catch (error) {
-            console.error("Erro ao atualizar casos no contexto:", error.response?.data || error.message);
-            Alert.alert("Erro", "Não foi possível salvar as alterações. Verifique os dados e tente novamente.");
+            console.error("Erro ao salvar caso no contexto:", error.response?.data || error.message);
+            throw error;
+        } finally {
+            setIsLoadingCaso(false);
+        }
+    }
+    
+    const inserirCaso = async () => {
+        try {
+            const dadosParaEnviar = { ...casoAtual };
+            delete dadosParaEnviar.id;
+
+            const camposNumericos = [
+                'height', 'ph', 'paco2', 'pao2', 'hco3', 'be', 'sao2', 'na', 'cl',
+                'fio2_gasometry', 'pao2Fio2Ratio', 'anionGap', 'vt_vcv', 'flow_vcv',
+                'ti_vcv', 'pip_pcv', 'ti_pcv', 'ps_psv', 'peep_psv', 'rr', 'peep',
+                'fio2_ventilation'
+            ];
+
+            camposNumericos.forEach(campo => {
+                const valor = dadosParaEnviar[campo];
+                if (typeof valor === 'string' && valor.trim() !== '') {
+                    dadosParaEnviar[campo] = parseFloat(valor.replace(',', '.'));
+                } else if (valor === '' || valor === undefined) {
+                    dadosParaEnviar[campo] = null;
+                }
+            });
+
+            await casoService.inserirCaso(dadosParaEnviar);
+            await todosCasos();
+
+        } catch (error) {
+            console.error("Erro ao salvar caso no contexto:", error.response?.data || error.message);
+            throw error;
         } finally {
             setIsLoadingCaso(false);
         }
@@ -128,7 +162,7 @@ export const CasoProvider = ({ children }) => {
     };
 
     return (
-        <CasoContext.Provider value={{ casos, casoAtual, isLoadingCasos, todosCasos, deletarCaso, carregarCaso, limparCaso, atualizarDadosCaso, atualizarCaso }}>
+        <CasoContext.Provider value={{ casos, casoAtual, isLoadingCasos, todosCasos, deletarCaso, carregarCaso, limparCaso, atualizarDadosCaso, atualizarCaso, inserirCaso }}>
             {children}
         </CasoContext.Provider>
     );

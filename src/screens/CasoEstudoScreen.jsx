@@ -15,7 +15,7 @@ import { FormParametrosVentilador } from '../components/forms/FormParametrosVent
 
 export function CasoEstudoScreen({ navigation }) {
     const { count } = useContext(AuthContext);
-    const { limparCaso, atualizarCaso, casoAtual } = useContext(CasoContext);
+    const { limparCaso, atualizarCaso, inserirCaso, casoAtual } = useContext(CasoContext);
 
     const [historicoPassos, setHistoricoPassos] = useState([1]);
     const [showProximoBotao, setShowProximoBotao] = useState(true);
@@ -73,10 +73,20 @@ export function CasoEstudoScreen({ navigation }) {
         }
     };
 
-    const handleSalvar = () => {
-        atualizarCaso(casoAtual.id);
-        limparCaso();
-        navigation.goBack();
+    const handleSalvar = async  () => {
+        try {
+            if (casoAtual.id) {
+                await atualizarCaso(casoAtual.id);
+            } else {
+                await inserirCaso();
+            }
+            Alert.alert("Sucesso", "O caso foi salvo com sucesso!");
+            limparCaso();
+            navigation.goBack();
+        } catch (error) {
+            const errorMessage = error.response?.data?.error || "Não foi possível salvar o caso. Tente novamente.";
+            Alert.alert("Erro ao Salvar", errorMessage);
+        }
     }
 
     useFocusEffect(

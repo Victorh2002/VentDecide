@@ -9,7 +9,7 @@ import { CasoContext } from '../contexts/CasoContext';
 
 export function MenuScreen({ navigation }) {
     const { logout, isLoading, token } = useContext(AuthContext);
-    const { casos, casoAtual, isLoadingCasos, todosCasos, deletarCaso, carregarCaso } = useContext(CasoContext);
+    const { casos, casoAtual, isLoadingCasos, todosCasos, deletarCaso, carregarCaso, limparCaso } = useContext(CasoContext);
 
     useFocusEffect(
         useCallback(() => {
@@ -27,7 +27,8 @@ export function MenuScreen({ navigation }) {
         );
     }
 
-    const handleCasoEstudoPress = (caso) => {
+    const handleNovoCaso = () => {
+        limparCaso();
         navigation.navigate('CasoEstudo');
     };
 
@@ -48,7 +49,7 @@ export function MenuScreen({ navigation }) {
         );
     };
     
-    const handleCarregar = (caso) => {
+    const handleCarregarCaso = (caso) => {
         carregarCaso(caso);
         navigation.navigate("CasoEstudo");
     }
@@ -60,12 +61,12 @@ export function MenuScreen({ navigation }) {
     return (
         <View style={styles.container}>
             <BotaoLogout onPress={handleLogout} style={styles.botaoLogout}/>
-            <Botao style={styles.botaoTop} textoBotao="Novo Caso de Estudo" corBotao="#14AE5C" onPress={handleCasoEstudoPress}/>
+            <Botao style={styles.botaoTop} textoBotao="Novo Caso de Estudo" corBotao="#14AE5C" onPress={handleNovoCaso}/>
             <View style={styles.separator} />
             {casos.map((caso) => {
                 return (
                 <View style={styles.containerCaso}>
-                    <Botao style={styles.botaoBottom} textoBotao={caso.caseName} corBotao="#14AE5C" onPress={() => handleCarregar(caso)}/>
+                    <Botao style={styles.botaoBottom} textoBotao={caso.caseName} corBotao="#14AE5C" onPress={() => handleCarregarCaso(caso)}/>
                     <IconButton icon="trash-can-outline" size={30} style={styles.icon} onPress={() => handleDeletar(caso.id)}/>
                 </View>); 
             })}
