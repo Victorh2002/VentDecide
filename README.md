@@ -1,97 +1,80 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# VentDecide 🌬️
 
-# Getting Started
+![Logo do VentDecide](./src/assets/logoventdecide.png)
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## 📄 Descrição
 
-## Step 1: Start Metro
+**VentDecide** é um aplicativo móvel multiplataforma, desenvolvido como um Trabalho de Conclusão de Curso (TCC), com o objetivo de servir como uma ferramenta de treinamento para profissionais e estudantes da área da saúde. O app auxilia na tomada de decisão em ventilação mecânica, permitindo a criação, gerenciamento e análise de casos de estudo clínicos.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## ✨ Funcionalidades Principais
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+- **Autenticação de Usuário Completa:**
+  - Tela de Login e Cadastro de profissionais.
+  - Fluxo seguro de "Esqueci minha senha" com envio de e-mail e redefinição via deep linking.
+- **Gerenciamento de Casos de Estudo (CRUD):**
+  - Criação de novos casos clínicos através de um formulário dinâmico de múltiplos passos.
+  - Listagem, edição e exclusão (soft delete) dos casos salvos.
+- **Formulário Inteligente:**
+  - Coleta de dados do paciente, motivos da intubação, gasometria e parâmetros ventilatórios.
+  - Cálculos dinâmicos em tempo real (Idade, Peso Predito, IMC).
+- **Apoio à Decisão Clínica:**
+  - Cálculo e interpretação de dados da gasometria (Relação PaO₂/FiO₂, Gap Aniônico, etc.).
+  - Geração de sugestões de parâmetros ventilatórios iniciais com base nos dados fornecidos.
+- **Interface Reativa e Profissional:**
+  - Construído com componentes modernos e com uma arquitetura de estado centralizada.
 
-```sh
-# Using npm
-npm start
+## 🛠️ Tecnologias Utilizadas
 
-# OR using Yarn
-yarn start
-```
+### Frontend (Este Repositório)
+- **React Native:** Estrutura principal para o desenvolvimento móvel.
+- **React Navigation:** Para gerenciamento de telas e navegação.
+- **React Native Paper:** Biblioteca de componentes para a interface do usuário (UI).
+- **Context API:** Para gerenciamento de estado global (autenticação e dados dos casos).
+- **Axios:** Para realizar as chamadas HTTP para o backend.
+- **NetInfo:** Para verificação de conectividade com a internet.
 
-## Step 2: Build and run your app
+### Backend (Repositório Separado)
+- **Node.js com Express:** Para a construção da API RESTful.
+- **Prisma ORM:** Para interação com o banco de dados.
+- **PostgreSQL:** Banco de dados relacional para persistência dos dados.
+- **JWT (JSON Web Tokens) & bcryptjs:** Para autenticação e segurança de senhas.
+- **Nodemailer:** Para o serviço de envio de e-mails da funcionalidade "Esqueci minha senha".
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## 🚀 Como Executar o Projeto
 
-### Android
+> **Nota**: Certifique-se de que você já configurou o ambiente de desenvolvimento para React Native conforme a [documentação oficial](https://reactnative.dev/docs/environment-setup).
 
-```sh
-# Using npm
-npm run android
+1.  **Clone o repositório:**
+    ```sh
+    git clone [https://github.com/victorh2002/ventdecide.git](https://github.com/victorh2002/ventdecide.git)
+    cd ventdecide
+    ```
 
-# OR using Yarn
-yarn android
-```
+2.  **Instale as dependências:**
+    ```sh
+    npm install
+    ```
 
-### iOS
+3.  **Configure o Backend:**
+    - Clone e configure o repositório da API: `https://github.com/victorh2002/ventdecide_api`
+    - Siga as instruções no `README` do backend para iniciar o servidor.
+    - Certifique-se de que a URL da API nos arquivos de serviço (`src/services/`) está apontando para o seu servidor backend em execução.
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+4.  **Inicie o Metro Bundler:**
+    ```sh
+    npm start
+    ```
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+5.  **Execute o aplicativo (em outro terminal):**
+    ```sh
+    # Para Android
+    npm run android
 
-```sh
-bundle install
-```
+    # Para iOS
+    cd ios && pod install && cd ..
+    npm run ios
+    ```
 
-Then, and every time you update your native dependencies, run:
+## 👨‍💻 Autor
 
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- **Victor Hugo Franciscon** - [victorh2002](https://github.com/victorh2002)
