@@ -3,12 +3,15 @@ import axios from 'axios';
 import { jwtDecode } from 'jwt-decode';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { authService } from '../services/authService'
+import { useNetworkStatus } from '../hooks/useNetworkStatus';
 
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
     const [token, setToken] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
+
+    const isConnected = useNetworkStatus();
 
     const setAuthHeader = (token) => {
         if (token) {
@@ -19,6 +22,11 @@ export const AuthProvider = ({ children }) => {
     }
 
     const login = async (email, password) => {
+        if (!isConnected) {
+            Alert.alert("Sem Conexão", "Por favor, verifique sua conexão com a internet e tente novamente.");
+            return; 
+        }
+
         try {
             console.log("Tentando fazer login para:", email);
             const response = await authService.login(email, password);

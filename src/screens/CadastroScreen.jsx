@@ -29,20 +29,20 @@ export function CadastroScreen({ navigation }) {
             return;
         }
 
-        const dadosDoCadastro = {
-            name,
-            email,
+        const dadosCadastro = {
+            name: name.trim(),
+            email: email.trim(),
             role,
-            professionalId,
-            institution,
+            professionalId: professionalId.trim(),
+            institution: institution.trim(),
             gender,
             password,
         };
 
         try {
-            await authService.cadastrar(dadosDoCadastro);
+            await authService.cadastrar(dadosCadastro);
             Alert.alert("Sucesso!", "Cadastro realizado com sucesso. Agora você pode fazer o login.");
-            navigation.goBack(); // Volta para a tela de login
+            navigation.goBack();
         } catch (error) {
             const errorMessage = error.response?.data?.error || "Não foi possível realizar o cadastro. Tente novamente.";
             Alert.alert("Erro no Cadastro", errorMessage);

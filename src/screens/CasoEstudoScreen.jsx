@@ -73,7 +73,7 @@ export function CasoEstudoScreen({ navigation }) {
         }
     };
 
-    const handleSalvar = async  () => {
+    const handleSalvar = async () => {
         try {
             if (casoAtual.id) {
                 await atualizarCaso(casoAtual.id);

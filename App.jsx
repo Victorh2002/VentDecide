@@ -10,8 +10,18 @@ import { HomeScreen } from './src/screens/HomeScreen';
 import { CadastroScreen } from './src/screens/CadastroScreen';
 import { MenuScreen } from './src/screens/MenuScreen';
 import { CasoEstudoScreen } from './src/screens/CasoEstudoScreen';
+import { ResetPasswordScreen } from './src/screens/ResetPasswordScreen';
 
 const Stack = createNativeStackNavigator();
+
+const linking = {
+    prefixes: ['ventdecide://'],
+    config: {
+        screens: {
+            ResetPassword: 'reset-password/:token',
+        },
+    },
+};
 
 const AppNavigator = () => {
     const { isLoading, token } = useContext(AuthContext);
@@ -25,12 +35,13 @@ const AppNavigator = () => {
     }
 
     return (
-        <NavigationContainer>
+        <NavigationContainer linking={linking}>
             <Stack.Navigator screenOptions={{ headerShown: false }}>
                 {token == null ? (
                     <>
                         <Stack.Screen name="Home" component={HomeScreen} />
                         <Stack.Screen name="Cadastro" component={CadastroScreen} />
+                        <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
                     </>
                 ) : (
                     <>
@@ -47,12 +58,11 @@ const AppTheme = {
     ...MD3LightTheme,
     colors: {
         ...MD3LightTheme.colors,
-        primary: '#14AE5C',      // Seu verde principal
-        background: '#FFFFFF',   // Fundo sempre branco
-        surface: '#F5F5F5',      // Cor de fundo para componentes como cards e inputs
-        text: '#1E1E1E',         // Cor do texto principal
-        onSurface: '#1E1E1E',    // Cor de texto/ícones em cima de 'surface'
-        // Adicione outras customizações de cor que desejar
+        primary: '#14AE5C',   
+        background: '#FFFFFF',
+        surface: '#F5F5F5',
+        text: '#1E1E1E',
+        onSurface: '#1E1E1E',
     },
 };
 

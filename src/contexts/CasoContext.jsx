@@ -1,7 +1,7 @@
-// Em: src/contexts/CasoContext.jsx
-
-import React, { createContext, useState } from 'react'; // Remova o useEffect daqui
+import React, { createContext, useState } from 'react';
+import { Alert } from 'react-native';
 import { casoService } from '../services/casoService';
+import { useNetworkStatus } from '../hooks/useNetworkStatus'; 
 
 export const CasoContext = createContext();
 
@@ -48,9 +48,15 @@ const CASO_INICIAL = {
 export const CasoProvider = ({ children }) => {
     const [casos, setCasos] = useState([]);
     const [casoAtual, setCasoAtual] = useState(CASO_INICIAL);
-    const [isLoadingCasos, setIsLoadingCaso] = useState(false); 
+    const [isLoadingCasos, setIsLoadingCaso] = useState(false);
+    
+    const isConnected = useNetworkStatus();
 
     const todosCasos = async () => {
+        if (!isConnected) {
+            return Alert.alert("Sem Conexão", "Por favor, verifique sua conexão com a internet.");
+        }
+
         setIsLoadingCaso(true); 
         try {
             const response = await casoService.todosCasos();
@@ -78,6 +84,10 @@ export const CasoProvider = ({ children }) => {
     }
 
     const deletarCaso = async (idCaso) => {
+        if (!isConnected) {
+            return Alert.alert("Sem Conexão", "Por favor, verifique sua conexão com a internet.");
+        }
+        
         setIsLoadingCaso(true); 
         try {
             await casoService.deletarCaso(idCaso);
@@ -90,6 +100,10 @@ export const CasoProvider = ({ children }) => {
     };
 
     const atualizarCaso = async (idCaso) => {
+        if (!isConnected) {
+            return Alert.alert("Sem Conexão", "Por favor, verifique sua conexão com a internet.");
+        }
+
         setIsLoadingCaso(true);
         try {
             const dadosParaEnviar = { ...casoAtual };
@@ -123,6 +137,10 @@ export const CasoProvider = ({ children }) => {
     }
     
     const inserirCaso = async () => {
+        if (!isConnected) {
+            return Alert.alert("Sem Conexão", "Por favor, verifique sua conexão com a internet.");
+        }
+
         try {
             const dadosParaEnviar = { ...casoAtual };
             delete dadosParaEnviar.id;
