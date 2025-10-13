@@ -1,8 +1,7 @@
 import React, { useState, useContext, useCallback, useRef, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, BackHandler, Alert } from 'react-native'; 
-import { useFocusEffect } from '@react-navigation/native'; 
-import BotaoVoltar from '../components/botaoVoltar';
-import BotaoLogout from '../components/botaoLogout';
+import { useFocusEffect } from '@react-navigation/native';
+import BotaoIcon from '../components/botaoIcon'; 
 import Botao from '../components/botao';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthContext } from '../contexts/AuthContext';
@@ -11,20 +10,21 @@ import { CasoContext } from '../contexts/CasoContext';
 import { FormIndentificacao } from '../components/forms/FormIndentificacao';
 import { FormMotivosIntubacao } from '../components/forms/FormMotivosIntubação';
 import { FormGasometria } from '../components/forms/FormGasometria';
+import { FormAnionGap } from '../components/forms/FormAnionGap';
 import { FormParametrosVentilador } from '../components/forms/FormParametrosVentilador';
 
 export function CasoEstudoScreen({ navigation }) {
-    const { count } = useContext(AuthContext);
+    const { logout } = useContext(AuthContext);
     const { limparCaso, atualizarCaso, inserirCaso, casoAtual } = useContext(CasoContext);
 
     const [historicoPassos, setHistoricoPassos] = useState([1]);
     const [showProximoBotao, setShowProximoBotao] = useState(true);
     const passo = historicoPassos[historicoPassos.length - 1];
 
-    const TOTAL_PASSOS = 4;
+    const TOTAL_PASSOS = 5;
     const scrollViewRef = useRef(null);
 
-    const alerta = () => {
+    const alertaGasometria = () => {
         Alert.alert(
             "Gasometria",
             "O paciente possui gasometria anterior?",
@@ -35,15 +35,35 @@ export function CasoEstudoScreen({ navigation }) {
                 },
                 {
                     text: "Não",
-                    onPress: () => setHistoricoPassos(hist => [...hist, 4])
+                    onPress: () => setHistoricoPassos(hist => [...hist, 5])
                 }
+            ]
+        );
+    }
+
+    const alertaAnionGap = () => {
+        Alert.alert(
+            "Gap Aniônico",
+            "O resultado da relaçao acido-base foi de Acidose Metabólica, então é necessario informar as informações a seguir para calcular o Gap Ânionico",
+            [
+                {
+                    text: "Ok",
+                    onPress: () => setHistoricoPassos(hist => [...hist, 4])
+                },
             ]
         );
     }
 
     const proximoPasso = () => {
         if (passo === 2) {
-            alerta();
+            alertaGasometria();
+        } else if (passo === 3 && casoAtual.acidBaseStatus === "Acidose Metabólica") {
+            alertaAnionGap();
+        } else if (passo === 3 && casoAtual.acidBaseStatus !== "Acidose Metabólica") {
+            const proximo = Math.min(passo + 2, TOTAL_PASSOS);
+            if (proximo !== passo) {
+                setHistoricoPassos(hist => [...hist, proximo]);
+            }
         } else {
             const proximo = Math.min(passo + 1, TOTAL_PASSOS);
             if (proximo !== passo) {
@@ -59,7 +79,19 @@ export function CasoEstudoScreen({ navigation }) {
     };
 
     const handleLogout = () => {
-        logout();
+        Alert.alert(
+            "Deslogar",
+            "Dejesa deslogar do VentDecide?",
+            [
+                {
+                    text: "Sim",
+                    onPress: () => logout()
+                },
+                {
+                    text: "Não",
+                }
+            ]
+        );
     };
 
     const handleBack = () => {
@@ -67,9 +99,23 @@ export function CasoEstudoScreen({ navigation }) {
             passoAnterior();
             return true;
         } else {
-            limparCaso();
-            navigation.goBack();
-            return false;
+            Alert.alert(
+                "Sair",
+                "Dejesa ir para o menu principal? Mudanças não salvas serão perdidas",
+                [
+                    {
+                        text: "Sim",
+                        onPress: () => {
+                            limparCaso();
+                            navigation.goBack();
+                        }
+                    },
+                    {
+                        text: "Não",
+                    }
+                ]
+            );
+            return true;
         }
     };
 
@@ -101,7 +147,7 @@ export function CasoEstudoScreen({ navigation }) {
             scrollViewRef.current.scrollTo({ y: 0, animated: true });
         }
 
-        if (passo !== 3) {
+        if (passo !== 3 && passo !== 4) {
             setShowProximoBotao(true);
         } else {
             setShowProximoBotao(false);
@@ -117,6 +163,8 @@ export function CasoEstudoScreen({ navigation }) {
             case 3:
                 return <FormGasometria onCalculoCompleto={() => setShowProximoBotao(true)}/>;
             case 4:
+                return <FormAnionGap onCalculoCompleto={() => setShowProximoBotao(true)}/>
+            case 5:
                 return <FormParametrosVentilador/>
             default:
                 return null;
@@ -125,8 +173,8 @@ export function CasoEstudoScreen({ navigation }) {
 
     return (
         <SafeAreaView style={styles.background}>
-            <BotaoVoltar onPress={handleBack} style={styles.botaoVoltar}/>
-            <BotaoLogout onPress={handleLogout} style={styles.botaoLogout}/>
+            <BotaoIcon icon="arrow-left" onPress={handleBack} style={styles.botaoVoltar}/>
+            <BotaoIcon icon="logout-variant" onPress={handleLogout} style={styles.botaoLogout}/>
             <ScrollView
                 ref={scrollViewRef} 
                 contentContainerStyle={styles.container}
@@ -134,11 +182,11 @@ export function CasoEstudoScreen({ navigation }) {
             >
                 {renderizarPasso()}
                 {showProximoBotao && passo < TOTAL_PASSOS && (
-                    <Botao style={styles.botao} textoBotao="Próximo" corBotao="#14AE5C" onPress={proximoPasso}/>
+                    <Botao style={styles.botao} textoBotao="Próximo" corBotao="#4169E1" onPress={proximoPasso}/>
                 )}
 
                 {passo === TOTAL_PASSOS && (
-                    <Botao style={styles.botao} textoBotao="Salvar Caso" corBotao="#14AE5C" onPress={handleSalvar}/>
+                    <Botao style={styles.botao} textoBotao="Salvar Caso" corBotao="#4169E1" onPress={handleSalvar}/>
                 )}
             </ScrollView>
         </SafeAreaView>
@@ -151,7 +199,7 @@ const styles = StyleSheet.create({
     },
     background: {
         flex: 1,
-        backgroundColor: 'white',
+        backgroundColor: '#F0F4F8'
     },
     formContainer: {
         marginTop: 50, 

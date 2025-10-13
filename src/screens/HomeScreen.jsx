@@ -33,7 +33,7 @@ export function HomeScreen({navigation}) {
 
         try {
             await authService.forgotPassword(email);
-            return Alert.alert("Email Enviado", `Email enviado para ${email} com o link para realizar a alterção da senha!`);
+            return Alert.alert("Email Enviado", `Email enviado para ${email} com o link para realizar a alteração da senha!`);
         } catch (error) {
             const errorMessage = error.response?.data?.error || "Não foi possível enviar o link de restauração da senha. Tente novamente.";
             Alert.alert("Erro ao enviar o link de restauração de senha", errorMessage);
@@ -45,9 +45,12 @@ export function HomeScreen({navigation}) {
             <Image style={styles.imagem} source={require('../assets/logoventdecide.png')}></Image>
             <InputTexto label="Email" placeholder="Digite o Email" style={styles.input} value={email} onChangeText={setEmail}/>
             <InputSenha label="Senha" placeholder="Digite a Senha" style={styles.inputSenha} value={password} onChangeText={setPassword}/>
-            <Botao style={styles.botao} textoBotao="Entrar" corBotao="#767676" onPress={handleLogin}/>
-            <Botao style={styles.botao} textoBotao="Cadastro" corBotao="#14AE5C" onPress={handleEntrarCadastro}/>
-            <Botao style={styles.botao} textoBotao="Esqueci a Senha" corBotao="#FFFFFF" corTexto="#1E1E1E" onPress={() => setIsDialogVisible(true)}/>
+            <View style={styles.containerButton}>
+                <Botao style={styles.botaoMetade} textoBotao="Entrar" corBotao="#767676" onPress={handleLogin} />
+                <Botao style={styles.botaoMetade} textoBotao="Cadastro" corBotao="#4169E1" onPress={handleEntrarCadastro} />
+            </View>
+            <Botao style={styles.botaoLargo} textoBotao="Esqueci a Senha" corBotao="#F0F4F8" corTexto="#1E1E1E" labelStyle={styles.labelBotaoTransparente} onPress={() => setIsDialogVisible(true)} />
+            <Botao style={styles.botaoLargo} textoBotao="Sobre o App" corBotao="#F0F4F8" corTexto="#4169E1" labelStyle={styles.labelBotaoTransparente} onPress={() => navigation.navigate("Sobre")} />
             <EmailForgotPassword
                 visible={isDialogVisible}
                 onDismiss={() => setIsDialogVisible(false)}
@@ -62,12 +65,7 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         alignItems: 'center',
-        backgroundColor: '#FFFFFF'
-    },
-    botao: {
-        width: '50%',
-        borderRadius: 8,
-        marginBottom: 31
+        backgroundColor: '#F0F4F8'
     },
     input: {
         marginBottom: 24,
@@ -86,5 +84,22 @@ const styles = StyleSheet.create({
         height: 200,
         marginTop: "10%",
         marginBottom: 20,
+    },
+    containerButton: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        width: '80%',
+        marginBottom: 24,
+    },
+    botaoMetade: {
+        width: '48%',
+        borderRadius: 8,
+    },
+    botaoLargo: {
+        width: '80%',
+        marginBottom: 20
+    },
+    labelBotaoTransparente: {
+        textDecorationLine: "underline"
     }
 });

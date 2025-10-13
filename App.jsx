@@ -11,6 +11,7 @@ import { CadastroScreen } from './src/screens/CadastroScreen';
 import { MenuScreen } from './src/screens/MenuScreen';
 import { CasoEstudoScreen } from './src/screens/CasoEstudoScreen';
 import { ResetPasswordScreen } from './src/screens/ResetPasswordScreen';
+import { SobreScreen } from './src/screens/SobreScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -42,6 +43,7 @@ const AppNavigator = () => {
                         <Stack.Screen name="Home" component={HomeScreen} />
                         <Stack.Screen name="Cadastro" component={CadastroScreen} />
                         <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
+                        <Stack.Screen name="Sobre" component={SobreScreen} />
                     </>
                 ) : (
                     <>

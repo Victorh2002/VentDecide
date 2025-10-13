@@ -71,6 +71,16 @@ export const calculateAnionGap = (na, cl, hco3) => {
     return numNa - (numCl + numHco3);
 };
 
+export const calculateAnionGapCorrected = (ag, albumin) => {
+    const numAg = Number(ag);
+    const numAlb = Number(albumin);
+
+    if (!numAg || !numAlb ) {
+        return null;
+    }
+    return numAg + 2.5 * (4.4 + numAlb);
+};
+
 export const interpretAcidBase = (ph, paco2, hco3) => {
     const numPh = Number(ph);
     const numPaco2 = Number(paco2);
@@ -167,6 +177,7 @@ export const calculosService = {
     calculateIMC,
     calculatePao2Fio2,
     calculateAnionGap,
+    calculateAnionGapCorrected,
     interpretAcidBase,
     getVentilationSuggestions,
     getGasometrySuggestions,

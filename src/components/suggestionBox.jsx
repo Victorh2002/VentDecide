@@ -16,7 +16,7 @@ const SuggestionBox = ({ title, content }) => {
 
 const styles = StyleSheet.create({
     container: {
-        backgroundColor: '#f0f0f0', 
+        backgroundColor: '#FFFFFF', 
         borderRadius: 8,
         padding: 16,
         marginBottom: 20, // Espaço antes do próximo elemento

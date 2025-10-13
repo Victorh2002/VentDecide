@@ -1,15 +1,16 @@
 import React, { useContext, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { View, StyleSheet, ActivityIndicator, Alert } from 'react-native';
+import { View, StyleSheet, ActivityIndicator, Alert, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { IconButton } from 'react-native-paper';
-import BotaoLogout from '../components/botaoLogout';
+import BotaoIcon from '../components/botaoIcon';
 import Botao from '../components/botao';
 import { AuthContext } from '../contexts/AuthContext';
 import { CasoContext } from '../contexts/CasoContext';
 
 export function MenuScreen({ navigation }) {
-    const { logout, isLoading, token } = useContext(AuthContext);
-    const { casos, casoAtual, isLoadingCasos, todosCasos, deletarCaso, carregarCaso, limparCaso } = useContext(CasoContext);
+    const { logout, isLoading } = useContext(AuthContext);
+    const { casos, isLoadingCasos, todosCasos, deletarCaso, carregarCaso, limparCaso } = useContext(CasoContext);
 
     useFocusEffect(
         useCallback(() => {
@@ -55,29 +56,50 @@ export function MenuScreen({ navigation }) {
     }
 
     const handleLogout = () => {
-        logout();
+        Alert.alert(
+            "Deslogar",
+            "Dejesa deslogar do VentDecide?",
+            [
+                {
+                    text: "Sim",
+                    onPress: () => logout()
+                },
+                {
+                    text: "Não",
+                }
+            ]
+        );
     };
 
     return (
-        <View style={styles.container}>
-            <BotaoLogout onPress={handleLogout} style={styles.botaoLogout}/>
-            <Botao style={styles.botaoTop} textoBotao="Novo Caso de Estudo" corBotao="#14AE5C" onPress={handleNovoCaso}/>
-            <View style={styles.separator} />
-            {casos.map((caso) => {
-                return (
-                <View style={styles.containerCaso}>
-                    <Botao style={styles.botaoBottom} textoBotao={caso.caseName} corBotao="#14AE5C" onPress={() => handleCarregarCaso(caso)}/>
-                    <IconButton icon="trash-can-outline" size={30} style={styles.icon} onPress={() => handleDeletar(caso.id)}/>
-                </View>); 
-            })}
-        </View>
+        <SafeAreaView style={styles.background}>
+            <BotaoIcon icon="logout-variant" onPress={handleLogout} style={styles.botaoLogout}/>
+            <ScrollView 
+                contentContainerStyle={styles.container}
+                keyboardShouldPersistTaps="handled"
+            >
+                <Botao style={styles.botaoTop} textoBotao="Novo Caso de Estudo" corBotao="#4169E1" onPress={handleNovoCaso}/>
+                <View style={styles.separator} />
+                {casos.map((caso) => {
+                    return (
+                    <View style={styles.containerCaso}>
+                        <Botao style={styles.botaoBottom} textoBotao={caso.caseName} corBotao="#4169E1" onPress={() => handleCarregarCaso(caso)}/>
+                        <IconButton icon="trash-can-outline" size={30} style={styles.icon} onPress={() => handleDeletar(caso.id)}/>
+                    </View>); 
+                })}
+            </ScrollView>
+        </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
+        padding: 20,
+        alignItems: 'center'
+    },
+    background: {
         flex: 1,
-        alignItems: 'center',
+        backgroundColor: '#F0F4F8',
     },
     containerCaso: {
         flexDirection: 'row',     // Alinha os itens na horizontal (lado a lado)
@@ -96,16 +118,8 @@ const styles = StyleSheet.create({
     botaoTop: {
         width: '80%',
         borderRadius: 8,
-        marginTop: "30%",
+        marginTop: "20%",
         marginBottom: 30
-    },
-    botaoVoltar: {
-        position: "absolute",
-        top: 20, 
-        left: 15,
-        width: 50,
-        height: 50,
-        borderRadius: 50
     },
     botaoLogout: {
         position: "absolute",
@@ -113,11 +127,21 @@ const styles = StyleSheet.create({
         right: 15,
         width: 50,
         height: 50,
-        borderRadius: 50
+        borderRadius: 50,
+        zIndex: 1,
+    },
+    botaoSobre: {
+        position: "absolute",
+        top: 20, 
+        left: 15,
+        width: 50,
+        height: 50,
+        borderRadius: 50,
+        zIndex: 1,
     },
     separator: {
         height: 1, // Espessura da linha
-        width: '80%', // Largura
+        width: '81%', // Largura
         backgroundColor: '#000000', // Cor da linha
         marginVertical: 10, // Espaçamento
         marginBottom: 31,

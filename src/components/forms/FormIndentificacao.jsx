@@ -92,8 +92,8 @@ export function FormIndentificacao(){
                     value={casoAtual.gender}
                 >
                     <View style={styles.radioButtonRow}>
-                        <RadioButton.Item label="Masculino" value="masculino" position="leading" />
-                        <RadioButton.Item label="Feminino" value="feminino" position="leading" />
+                        <RadioButton.Item color='#4169E1' label="Masculino" value="masculino" position="leading" />
+                        <RadioButton.Item color='#4169E1' label="Feminino" value="feminino" position="leading" />
                     </View>
                 </RadioButton.Group>
             </View>
@@ -134,7 +134,8 @@ export function FormIndentificacao(){
                 <Checkbox.Item
                     key={item.key}
                     label={item.label}
-                    
+                    color='#4169E1'
+
                     status={
                         casoAtual.previousConditions.includes(item.key)
                             ? 'checked'
@@ -149,6 +150,7 @@ export function FormIndentificacao(){
                 label="Outro:"
                 status={showOutroInput ? 'checked' : 'unchecked'}
                 onPress={handleOutroCheckboxPress}
+                color='#4169E1'
             />
             {showOutroInput && (
                 <InputTexto

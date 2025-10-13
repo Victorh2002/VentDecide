@@ -105,6 +105,7 @@ export function FormMotivosIntubacao(){
                                 : 'unchecked'
                         }
                         onPress={() => handleCheckboxChange(item.key)}
+                        color='#4169E1'
                     />
                     <Text style={styles.label}>{item.label}</Text>
                     <IconButton
@@ -123,6 +124,7 @@ export function FormMotivosIntubacao(){
                 <Checkbox.Android
                     status={showOutroInput ? 'checked' : 'unchecked'}
                     onPress={handleOutroCheckboxPress}
+                    color='#4169E1'
                 />
                 <Text style={styles.label}>Outro:</Text>
             </TouchableOpacity>

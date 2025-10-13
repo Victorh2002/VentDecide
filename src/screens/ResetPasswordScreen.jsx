@@ -55,7 +55,7 @@ export function ResetPasswordScreen({ route }) {
             <Text style={styles.title}>Redefinir Senha</Text>
             <InputSenha label="Senha" placeholder="Digite a Senha" style={styles.input} value={password} onChangeText={setPassword}/>
             <InputSenha label="Confirmar Senha" placeholder="Digite novamente a Senha" style={styles.input} value={confirmPassword} onChangeText={setConfirmPassword}/>
-            <Botao style={styles.botao} textoBotao="Alterar Senha" corBotao="#14AE5C" onPress={handleResetPassoword}/>
+            <Botao style={styles.botao} textoBotao="Alterar Senha" corBotao="#4169E1" onPress={handleResetPassoword}/>
         </View>
     );
 }
@@ -65,7 +65,8 @@ const styles = StyleSheet.create({
         flex: 1, 
         justifyContent: 'center', 
         alignItems: 'center', 
-        padding: 20 
+        padding: 20,
+        backgroundColor: '#F0F4F8'
     },
     title: { 
         fontSize: 24, 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
-import BotaoVoltar from '../components/botaoVoltar';
+import BotaoIcon from '../components/botaoIcon';
 import Botao from '../components/botao';
 import InputTexto from '../components/inputTexto';
 import InputSenha from '../components/inputSenha';
@@ -20,12 +20,24 @@ export function CadastroScreen({ navigation }) {
     const [confirmPassword, setConfirmPassword] = useState('');
 
     const handleVoltarPress = () => {
-        navigation.goBack();
+        Alert.alert(
+            "Sair",
+            "Dejesa retornar para o login? Mudanças não salvas serão perdidas",
+            [
+                {
+                    text: "Sim",
+                    onPress: () => navigation.goBack()
+                },
+                {
+                    text: "Não",
+                }
+            ]
+        );
     };
 
     const handleCadastro = async () => {
         if (password !== confirmPassword) {
-            Alert.alert("Erro", "As senhas não coincidem!");
+            Alert.alert("Erro", "As senhas não coincidem.");
             return;
         }
 
@@ -39,8 +51,13 @@ export function CadastroScreen({ navigation }) {
             password,
         };
 
+        if (!dadosCadastro.name || !dadosCadastro.email || !dadosCadastro.role || !dadosCadastro.professionalId || !dadosCadastro.institution || !dadosCadastro.gender || !dadosCadastro.password) {
+            Alert.alert("Erro", "Tem um ou mais campos em branco, preencha todos para fazer o cadastro");
+            return;
+        }
+
         try {
-            await authService.cadastrar(dadosCadastro);
+            await authService.cadastrar(!dadosCadastro);
             Alert.alert("Sucesso!", "Cadastro realizado com sucesso. Agora você pode fazer o login.");
             navigation.goBack();
         } catch (error) {
@@ -65,7 +82,7 @@ export function CadastroScreen({ navigation }) {
 
     return (
         <SafeAreaView style={styles.background}>
-            <BotaoVoltar onPress={handleVoltarPress} style={styles.botaoVoltar}/>
+            <BotaoIcon icon="arrow-left" onPress={handleVoltarPress} style={styles.botaoVoltar}/>
             <ScrollView 
                 contentContainerStyle={styles.container}
                 keyboardShouldPersistTaps="handled"
@@ -91,7 +108,7 @@ export function CadastroScreen({ navigation }) {
                     <InputSenha label="Senha" placeholder="Digite a Senha" style={styles.input} value={password} onChangeText={setPassword}/>
                     <InputSenha label="Confirmar Senha" placeholder="Digite novamente a Senha" style={styles.input} value={confirmPassword} onChangeText={setConfirmPassword}/>
                     <View style={styles.containerBotao}>
-                        <Botao style={styles.botao} textoBotao="Cadastrar-se" corBotao="#14AE5C" onPress={handleCadastro}/>
+                        <Botao style={styles.botao} textoBotao="Cadastrar-se" corBotao="#4169E1" onPress={handleCadastro}/>
                     </View>
                 </View>
             </ScrollView>
@@ -105,7 +122,7 @@ const styles = StyleSheet.create({
     },
     background: {
         flex: 1,
-        backgroundColor: 'white',
+        backgroundColor: '#F0F4F8'
     },
     formContainer: {
         marginTop: 50, 

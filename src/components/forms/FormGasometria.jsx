@@ -1,46 +1,31 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import InputTexto from '../inputTexto'
 import Botao from '../botao';
 import { CasoContext } from '../../contexts/CasoContext';
 import { calculosService } from '../../utils/calculosService';
 
-const CONDICOES_PREVIAS = [
-    { key: 'DPOC', label: 'DPOC' },
-    { key: 'Asma Grave', label: 'Asma Grave' },
-    { key: 'ICC', label: 'Insuficiência Cardíaca Congestiva (ICC)' },
-    { key: 'Diabetes Mellitus', label: 'Diabetes Mellitus' },
-    { key: 'DRC', label: 'Doença Renal Crônica (DRC)' },
-    { key: 'Imunossupressão', label: 'Imunossupressão' },
-    { key: 'HAS', label: 'Hipertensão Arterial Sistêmica (HAS)' },
-];
-
 export function FormGasometria({onCalculoCompleto}){
     const { casoAtual, atualizarDadosCaso } = useContext(CasoContext);
 
     const [resultados, setResultados] = useState({
-        pao2Fio2: null,
-        anionGap: null,
-        acidBaseStatus: null,
+        pao2Fio2: casoAtual.pao2Fio2Ratio,
+        acidBaseStatus: casoAtual.acidBaseStatus,
     });
-
 
     const handleCalcular = () => {
         const { ph, paco2, hco3, pao2, fio2_gasometry, na, cl } = casoAtual;
 
         const pao2Fio2Result = calculosService.calculatePao2Fio2(pao2, fio2_gasometry);
-        const anionGapResult = calculosService.calculateAnionGap(na, cl, hco3);
         const acidBaseStatusResult = calculosService.interpretAcidBase(ph, paco2, hco3);
         
         setResultados({
             pao2Fio2: pao2Fio2Result,
-            anionGap: anionGapResult,
             acidBaseStatus: acidBaseStatusResult,
         });
 
         atualizarDadosCaso({
             pao2Fio2Ratio: pao2Fio2Result,
-            anionGap: anionGapResult,
             acidBaseStatus: acidBaseStatusResult,
         });
         
@@ -48,6 +33,12 @@ export function FormGasometria({onCalculoCompleto}){
             onCalculoCompleto();
         }
     };
+
+    useEffect(() => {
+        if (casoAtual.pao2Fio2Ratio && casoAtual.acidBaseStatus && onCalculoCompleto) {
+            onCalculoCompleto();
+        }
+    }, [casoAtual.pao2Fio2Ratio, casoAtual.acidBaseStatus, onCalculoCompleto]);
 
     return (
         <View style={styles.formContainer}>
@@ -95,32 +86,19 @@ export function FormGasometria({onCalculoCompleto}){
                 onChangeText={(value) => atualizarDadosCaso({ sao2: value })}
             />
             <InputTexto
-                label="Sódio (Na⁺) (mEq/L)"
-                placeholder="135 - 145"
-                style={styles.input}
-                value={String(casoAtual.na || '')}
-                onChangeText={(value) => atualizarDadosCaso({ na: value })}
-            />
-            <InputTexto
-                label="Cloro (Cl⁻) (mEq/L)"
-                placeholder="95 - 105"
-                style={styles.input}
-                value={String(casoAtual.cl || '')}
-                onChangeText={(value) => atualizarDadosCaso({ cl: value })}
-            />
-            <InputTexto
                 label="FiO₂ (%)"
                 placeholder="21 - 100"
                 style={styles.input}
                 value={String(casoAtual.fio2_gasometry || '')}
                 onChangeText={(value) => atualizarDadosCaso({ fio2_gasometry: value })}
             />
-            <Botao style={styles.botao} textoBotao="Calcular" corBotao="#14AE5C" onPress={handleCalcular}/>
-            {resultados.pao2Fio2 !== null && resultados.anionGap !== null && resultados.acidBaseStatus !== null && 
+
+            <Botao style={styles.botao} textoBotao="Calcular" corBotao="#4169E1" onPress={handleCalcular}/>
+
+            {resultados.pao2Fio2 !== null && resultados.acidBaseStatus !== '' && 
                 <View style={styles.resultsContainer}>
                     <Text style={styles.resultTitle}>Resultados:</Text>
                     <Text style={styles.textDados}>Relação PaO₂/FiO₂: {resultados.pao2Fio2 ? resultados.pao2Fio2.toFixed(2) : 'N/A'}</Text>
-                    <Text style={styles.textDados}>Gap Aniônico: {resultados.anionGap ? resultados.anionGap.toFixed(2) : 'N/A'}</Text>
                     <Text style={styles.textDados}>Interpretação Ácido-Base: {resultados.acidBaseStatus || 'N/A'}</Text>
                 </View>
             }
@@ -202,9 +180,11 @@ const styles = StyleSheet.create({
     resultsContainer: { 
         marginTop: 20, 
         padding: 15, 
-        backgroundColor: '#f0f0f0', 
+        backgroundColor: '#FFFFFF', 
         borderRadius: 8 ,
-        marginBottom: 31
+        marginBottom: 31,
+        borderWidth: 1,
+        borderColor: '#e2e8f0',
     },
     resultTitle: { 
         fontWeight: 'bold',

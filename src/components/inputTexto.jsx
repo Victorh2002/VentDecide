@@ -12,6 +12,7 @@ const InputTexto = ({ label, style, placeholder, value, onChangeText, multiline 
             onChangeText={onChangeText} 
             underlineColor="transparent" 
             activeUnderlineColor='black'
+            activeOutlineColor='#4169E1'
             multiline={multiline}
         />
     );

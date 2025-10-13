@@ -21,9 +21,7 @@ export function FormParametrosVentilador(){
 
         const suggestions = calculosService.getVentilationSuggestions(casoAtual.intubationReasons, pesoPredito);
 
-        let text = 'Com base nos dados fornecidos, aqui estão algumas recomendações como ponto de partida.\n\n';
-        
-        text += `• Protocolo Sugerido: VT de ${suggestions.vt_vcv} ml, RR de ${suggestions.rr} ipm, PEEP de ${suggestions.peep} cmH₂O, Ti de ${suggestions.ti_vcv}s.`;
+        let text;
 
         if (casoAtual.ph) {
             const extraSuggestions = calculosService.getGasometrySuggestions({
@@ -33,8 +31,7 @@ export function FormParametrosVentilador(){
             });
 
             if (extraSuggestions.length > 0) {
-                text += '\n\nSugestões Adicionais (com base na Gasometria):\n';
-                text += extraSuggestions.join('\n');
+                text = extraSuggestions.join('\n');
             }
         }
 
@@ -53,10 +50,6 @@ export function FormParametrosVentilador(){
     return (
         <View style={styles.formContainer}>
             <Text style={styles.title}>Parâmetros Ventilatórios</Text>
-            <SuggestionBox 
-                title="Sugestões de Parâmetros Iniciais:"
-                content={suggestionText}
-            />
             <DropdownComponent
                 data={modoVentilatorio}
                 label="Modo Ventilatório"
@@ -161,7 +154,10 @@ export function FormParametrosVentilador(){
                 value={String(casoAtual.trigger || '')}
                 onChangeText={(value) => atualizarDadosCaso({ trigger: value })}
             />
-            
+            <SuggestionBox 
+                title="Sugestões Adicionais (com base na Gasometria):"
+                content={suggestionText}
+            />
         </View>
     );
 }
