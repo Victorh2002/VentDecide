@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Alert } from 'react-native';
 import InputSenha from '../components/inputSenha';
 import Botao from '../components/botao';
 import { authService } from '../services/authService'
-import { useNavigation, StackActions } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 
 export function ResetPasswordScreen({ route }) {
     const { token } = route.params;

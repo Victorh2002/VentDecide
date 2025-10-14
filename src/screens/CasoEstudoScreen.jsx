@@ -6,6 +6,7 @@ import Botao from '../components/botao';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthContext } from '../contexts/AuthContext';
 import { CasoContext } from '../contexts/CasoContext';
+import { validateStep, validateStepFinal } from '../utils/validationService';
 
 import { FormIndentificacao } from '../components/forms/FormIndentificacao';
 import { FormMotivosIntubacao } from '../components/forms/FormMotivosIntubação';
@@ -55,6 +56,11 @@ export function CasoEstudoScreen({ navigation }) {
     }
 
     const proximoPasso = () => {
+        const validationResult = validateStep(passo, casoAtual);
+        if (!validationResult.isValid) {
+            return Alert.alert("Campos Incompletos", validationResult.message);
+        }
+
         if (passo === 2) {
             alertaGasometria();
         } else if (passo === 3 && casoAtual.acidBaseStatus === "Acidose Metabólica") {
@@ -120,6 +126,11 @@ export function CasoEstudoScreen({ navigation }) {
     };
 
     const handleSalvar = async () => {
+        const validationResult = validateStepFinal(casoAtual);
+        if (!validationResult.isValid) {
+            return Alert.alert("Campos Incompletos", validationResult.message);
+        }
+
         try {
             if (casoAtual.id) {
                 await atualizarCaso(casoAtual.id);

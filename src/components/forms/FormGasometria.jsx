@@ -1,9 +1,10 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Alert } from 'react-native';
 import InputTexto from '../inputTexto'
 import Botao from '../botao';
 import { CasoContext } from '../../contexts/CasoContext';
 import { calculosService } from '../../utils/calculosService';
+import { validateStep } from '../../utils/validationService';
 
 export function FormGasometria({onCalculoCompleto}){
     const { casoAtual, atualizarDadosCaso } = useContext(CasoContext);
@@ -14,7 +15,12 @@ export function FormGasometria({onCalculoCompleto}){
     });
 
     const handleCalcular = () => {
-        const { ph, paco2, hco3, pao2, fio2_gasometry, na, cl } = casoAtual;
+        const { ph, paco2, hco3, pao2, fio2_gasometry} = casoAtual;
+
+        const validationResult = validateStep(3, casoAtual);
+        if (!validationResult.isValid) {
+            return Alert.alert("Campos Incompletos", validationResult.message);
+        }
 
         const pao2Fio2Result = calculosService.calculatePao2Fio2(pao2, fio2_gasometry);
         const acidBaseStatusResult = calculosService.interpretAcidBase(ph, paco2, hco3);

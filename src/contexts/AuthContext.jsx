@@ -28,11 +28,9 @@ export const AuthProvider = ({ children }) => {
         }
 
         try {
-            console.log("Tentando fazer login para:", email);
             const response = await authService.login(email, password);
             
             const newToken = response.data.token
-            console.log(newToken);
             setToken(newToken);
             setAuthHeader(newToken);
             await AsyncStorage.setItem('userToken', newToken);
@@ -55,7 +53,6 @@ export const AuthProvider = ({ children }) => {
                 const decodedToken = jwtDecode(storedToken);
 
                 if (decodedToken.exp * 1000 < Date.now()) {
-                    console.log("Token expirado, limpando...");
                     await AsyncStorage.removeItem('userToken'); 
                     setToken(null);
                     setAuthHeader(null);

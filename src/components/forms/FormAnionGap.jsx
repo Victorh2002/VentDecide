@@ -1,9 +1,10 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Alert } from 'react-native';
 import InputTexto from '../inputTexto'
 import Botao from '../botao';
 import { CasoContext } from '../../contexts/CasoContext';
 import { calculosService } from '../../utils/calculosService';
+import { validateStep } from '../../utils/validationService';
 
 export function FormAnionGap({onCalculoCompleto}){
     const { casoAtual, atualizarDadosCaso } = useContext(CasoContext);
@@ -15,6 +16,11 @@ export function FormAnionGap({onCalculoCompleto}){
 
     const handleCalcular = () => {
         const { hco3, na, cl, albumin } = casoAtual;
+
+        const validationResult = validateStep(4, casoAtual);
+        if (!validationResult.isValid) {
+            return Alert.alert("Campos Incompletos", validationResult.message);
+        }
 
         const anionGapResult = calculosService.calculateAnionGap(na, cl, hco3);
         let anionGapCorrectedResult = null;
