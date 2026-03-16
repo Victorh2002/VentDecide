@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
     },
     botaoVoltar: {
         position: "absolute",
-        top: 20, 
+        top: 30, 
         left: 15,
         width: 50,
         height: 50,

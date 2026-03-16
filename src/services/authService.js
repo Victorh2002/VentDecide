@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://electric-amoeba-light.ngrok-free.app/api/user';
+const API_URL = 'https://electric-amoeba-light.ngrok-free.app/api/user';
 
 const cadastrar = (dadosCadastro) => {
     return axios.post(`${API_URL}/cadastro`, dadosCadastro);

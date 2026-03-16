@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     },
     botaoLogout: {
         position: "absolute",
-        top: 20, 
+        top: 30, 
         right: 15,
         width: 50,
         height: 50,

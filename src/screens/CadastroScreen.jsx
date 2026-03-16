@@ -57,7 +57,7 @@ export function CadastroScreen({ navigation }) {
         }
 
         try {
-            await authService.cadastrar(!dadosCadastro);
+            await authService.cadastrar(dadosCadastro);
             Alert.alert("Sucesso!", "Cadastro realizado com sucesso. Agora você pode fazer o login.");
             navigation.goBack();
         } catch (error) {
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     },
     botaoVoltar: {
         position: "absolute",
-        top: 20,
+        top: 30,
         left: 15,
         width: 50,
         height: 50,
