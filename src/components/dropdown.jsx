@@ -23,8 +23,8 @@ const DropdownComponent = ({ data, label, value, onChange }) => {
                 onFocus={() => setIsFocus(true)}
                 onBlur={() => setIsFocus(false)}
                 onChange={item => {
-                onChange(item.value);
-                setIsFocus(false);
+                    onChange(item.value);
+                    setIsFocus(false);
                 }}
             />
         </View>
