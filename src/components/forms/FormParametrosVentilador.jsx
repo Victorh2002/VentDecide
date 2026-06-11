@@ -21,7 +21,9 @@ export function FormParametrosVentilador(){
 
         const suggestions = calculosService.getVentilationSuggestions(casoAtual.intubationReasons, pesoPredito);
 
-        let text;
+        let text = 'Com base nos dados fornecidos, aqui estão algumas recomendações como ponto de partida.\n\n';
+
+        text += `• Protocolo Sugerido: VT de ${suggestions.vt_vcv} ml, RR de ${suggestions.rr} ipm, PEEP de ${suggestions.peep} cmH₂O, Ti de ${suggestions.ti_vcv}s.`; 
 
         if (casoAtual.ph) {
             const extraSuggestions = calculosService.getGasometrySuggestions({
@@ -31,7 +33,8 @@ export function FormParametrosVentilador(){
             });
 
             if (extraSuggestions.length > 0) {
-                text = extraSuggestions.join('\n');
+                text += '\n\nSugestões Adicionais (com base na Gasometria):\n\n';
+                text += extraSuggestions.join('\n');
             }
         }
 
@@ -50,6 +53,10 @@ export function FormParametrosVentilador(){
     return (
         <View style={styles.formContainer}>
             <Text style={styles.title}>Parâmetros Ventilatórios</Text>
+            <SuggestionBox 
+                title="Sugestões de Parâmetros Iniciais:"
+                content={suggestionText}
+            />
             <DropdownComponent
                 data={modoVentilatorio}
                 label="Modo Ventilatório"
@@ -76,8 +83,8 @@ export function FormParametrosVentilador(){
                         label="Tempo Inspiratório (Ti)"
                         placeholder="Digite o Ti"
                         style={styles.input}
-                        value={String(casoAtual.ti_vcv || '')}
-                        onChangeText={(value) => atualizarDadosCaso({ ti_vcv: value })}
+                        value={String(casoAtual.ti_vcv || '').replace(".", ",")}
+                        onChangeText={(value) => atualizarDadosCaso({ ti_vcv: handleDecimal(value) })}
                     />
                 </View>
             }
@@ -95,8 +102,8 @@ export function FormParametrosVentilador(){
                         label="Tempo Inspiratório (Ti)"
                         placeholder="Digite o Ti"
                         style={styles.input}
-                        value={String(casoAtual.ti_pcv || '')}
-                        onChangeText={(value) => atualizarDadosCaso({ ti_pcv: value })}
+                        value={String(casoAtual.ti_pcv || '').replace(".", ",")}
+                        onChangeText={(value) => atualizarDadosCaso({ ti_pcv: handleDecimal(value) })}
                     />
                 </View>
             }
@@ -153,10 +160,6 @@ export function FormParametrosVentilador(){
                 style={styles.input}
                 value={String(casoAtual.trigger || '')}
                 onChangeText={(value) => atualizarDadosCaso({ trigger: value })}
-            />
-            <SuggestionBox 
-                title="Sugestões Adicionais (com base na Gasometria):"
-                content={suggestionText}
             />
         </View>
     );

@@ -6,6 +6,8 @@ import InputData from '../inputData'
 import { CasoContext } from '../../contexts/CasoContext';
 import { calculosService } from '../../utils/calculosService';
 import EditNameDialog from '../editNameDialog';
+import dayjs from 'dayjs';
+import customParseFormat from 'dayjs/plugin/customParseFormat';
 
 const CONDICOES_PREVIAS = [
     { key: 'DPOC', label: 'DPOC' },
@@ -23,6 +25,11 @@ export function FormIndentificacao(){
     const [showOutroInput, setShowOutroInput] = useState(false);
     const [auxOutro, setAuxOutro] = useState('');
     const [isDialogVisible, setIsDialogVisible] = useState(false);
+    const [dataAux, setDataAux] = useState(
+        casoAtual.birthDate instanceof Date ? casoAtual.birthDate.toLocaleDateString('pt-BR') : ''
+    );
+
+    dayjs.extend(customParseFormat);
 
     const handleCheckboxChange = (conditionKey) => {
         const currentConditions = casoAtual.previousConditions || [];
@@ -56,11 +63,26 @@ export function FormIndentificacao(){
             atualizarDadosCaso({ caseName: novoNome.trim() });
         }
     };
+    
+    useEffect(() => {
+        if (dataAux.length === 10) {
+            let data = dataAux.split("/");
+            const ano = data[2];
+            const mes = data[1];
+            const dia = data[0];
+            data = ano + "-" + mes + "-" + dia;
+            if (dayjs(data, 'YYYY-MM-DD', true).isValid() === true) {
+                atualizarDadosCaso({ birthDate: dayjs(data, 'YYYY-MM-DD', true).toDate() });
+            }
+        } else if (dataAux.length > 10) {
+            setDataAux(dataAux.slice(0, dataAux.length-1))
+        }
+    }, [dataAux]);
 
     useEffect(() => {
         if (casoAtual.otherConditions) {
             setShowOutroInput(true);
-        } 
+        }
     }, [showOutroInput]);
 
     const idade = calculosService.calculateAge(casoAtual.birthDate);
@@ -97,10 +119,13 @@ export function FormIndentificacao(){
                     </View>
                 </RadioButton.Group>
             </View>
-            <InputData
+            <InputTexto
+                label="Data de Nascimento"
+                placeholder="DD/MM/AAAA"
                 style={styles.inputData}
-                value={casoAtual.birthDate}
-                onChange={(selectedDate) => atualizarDadosCaso({ birthDate: selectedDate })}
+                value={dataAux}
+                maxLength={10}
+                onChangeText={(dataAux) => setDataAux(dataAux)}
             />
             <View style={styles.containerDados}>
                 <Text style={styles.textDados}>Idade</Text>

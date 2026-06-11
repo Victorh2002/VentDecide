@@ -172,9 +172,9 @@ export function CasoEstudoScreen({ navigation }) {
             case 2:
                 return <FormMotivosIntubacao/>;
             case 3:
-                return <FormGasometria onCalculoCompleto={() => setShowProximoBotao(true)}/>;
+                return <FormGasometria setShowProximoBotao={() => setShowProximoBotao(true)} scrollToEnd={() => scrollViewRef.current.scrollToEnd({ animated: true })}/>;
             case 4:
-                return <FormAnionGap onCalculoCompleto={() => setShowProximoBotao(true)}/>
+                return <FormAnionGap setShowProximoBotao={() => setShowProximoBotao(true)} scrollToEnd={() => scrollViewRef.current.scrollToEnd({ animated: true })}/>
             case 5:
                 return <FormParametrosVentilador/>
             default:

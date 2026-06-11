@@ -6,8 +6,8 @@ import { CasoContext } from '../../contexts/CasoContext';
 import { calculosService } from '../../utils/calculosService';
 import { validateStep } from '../../utils/validationService';
 
-export function FormAnionGap({onCalculoCompleto}){
-    const { casoAtual, atualizarDadosCaso } = useContext(CasoContext);
+export function FormAnionGap({setShowProximoBotao, scrollToEnd}){
+    const { casoAtual, atualizarDadosCaso, handleDecimal } = useContext(CasoContext);
 
     const [resultados, setResultados] = useState({
         anionGap: casoAtual.anionGap,
@@ -38,22 +38,23 @@ export function FormAnionGap({onCalculoCompleto}){
             anionGapCorrected: anionGapCorrectedResult
         });
         
-        if (onCalculoCompleto) {
-            onCalculoCompleto();
+        if (setShowProximoBotao && scrollToEnd) {
+            setShowProximoBotao();
+            scrollToEnd();
         }
     };
 
     useEffect(() => {
-        if ((casoAtual.anionGap || casoAtual.anionGapCorrected) && onCalculoCompleto) {
-            onCalculoCompleto();
+        if ((casoAtual.anionGap || casoAtual.anionGapCorrected) && setShowProximoBotao) {
+            setShowProximoBotao();
         }
-    }, [casoAtual.anionGap, casoAtual.anionGapCorrected, onCalculoCompleto]);
+    }, [casoAtual.anionGap, casoAtual.anionGapCorrected, setShowProximoBotao]);
 
     return (
         <View style={styles.formContainer}>
             <Text style={styles.title}>Gap Aniônico</Text>
             <Text style={styles.text}>
-                Como o resultado da Relação Ácido-Base foi de Acidose Metabólica informe as informações abaixo
+                Como o resultado da Relação Ácido-Base foi de Acidose Metabólica informe as informações abaixo.
             </Text>
             
             <View>
@@ -75,8 +76,8 @@ export function FormAnionGap({onCalculoCompleto}){
                     label="Albumina (g/dL)"
                     placeholder="3.5 - 5.5"
                     style={styles.input}
-                    value={String(casoAtual.albumin || '')}
-                    onChangeText={(value) => atualizarDadosCaso({ albumin: value })}
+                    value={String(casoAtual.albumin || '').replace(".", ",")}
+                    onChangeText={(value) => atualizarDadosCaso({ albumin: handleDecimal(value) })}
                 />
             </View>
 

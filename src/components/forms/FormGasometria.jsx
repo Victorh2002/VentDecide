@@ -6,8 +6,8 @@ import { CasoContext } from '../../contexts/CasoContext';
 import { calculosService } from '../../utils/calculosService';
 import { validateStep } from '../../utils/validationService';
 
-export function FormGasometria({onCalculoCompleto}){
-    const { casoAtual, atualizarDadosCaso } = useContext(CasoContext);
+export function FormGasometria({setShowProximoBotao, scrollToEnd}){
+    const { casoAtual, atualizarDadosCaso, handleDecimal } = useContext(CasoContext);
 
     const [resultados, setResultados] = useState({
         pao2Fio2: casoAtual.pao2Fio2Ratio,
@@ -35,16 +35,17 @@ export function FormGasometria({onCalculoCompleto}){
             acidBaseStatus: acidBaseStatusResult,
         });
         
-        if (onCalculoCompleto) {
-            onCalculoCompleto();
+        if (setShowProximoBotao && scrollToEnd) {
+            setShowProximoBotao();
+            scrollToEnd();
         }
     };
 
     useEffect(() => {
-        if (casoAtual.pao2Fio2Ratio && casoAtual.acidBaseStatus && onCalculoCompleto) {
-            onCalculoCompleto();
+        if (casoAtual.pao2Fio2Ratio && casoAtual.acidBaseStatus && setShowProximoBotao) {
+            setShowProximoBotao();
         }
-    }, [casoAtual.pao2Fio2Ratio, casoAtual.acidBaseStatus, onCalculoCompleto]);
+    }, [casoAtual.pao2Fio2Ratio, casoAtual.acidBaseStatus, setShowProximoBotao]);
 
     return (
         <View style={styles.formContainer}>
@@ -53,8 +54,8 @@ export function FormGasometria({onCalculoCompleto}){
                 label="pH"
                 placeholder="7.35 - 7.45"
                 style={styles.input}
-                value={String(casoAtual.ph || '')}
-                onChangeText={(value) => atualizarDadosCaso({ ph: value })}
+                value={String(casoAtual.ph || '').replace(".", ",")}
+                onChangeText={(value) => atualizarDadosCaso({ ph: handleDecimal(value) })}
             />
             <InputTexto
                 label="PaCO₂ (mmHg)"

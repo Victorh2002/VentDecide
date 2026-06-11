@@ -80,9 +80,9 @@ export function MenuScreen({ navigation }) {
             >
                 <Botao style={styles.botaoTop} textoBotao="Novo Caso de Estudo" corBotao="#4169E1" onPress={handleNovoCaso}/>
                 <View style={styles.separator} />
-                {casos.map((caso) => {
+                {casos.map((caso, index) => {
                     return (
-                    <View style={styles.containerCaso}>
+                    <View key={index} style={styles.containerCaso}>
                         <Botao style={styles.botaoBottom} textoBotao={caso.caseName} corBotao="#4169E1" onPress={() => handleCarregarCaso(caso)}/>
                         <IconButton icon="trash-can-outline" size={30} style={styles.icon} onPress={() => handleDeletar(caso.id)}/>
                     </View>); 

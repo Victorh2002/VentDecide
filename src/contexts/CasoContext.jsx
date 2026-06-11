@@ -184,8 +184,14 @@ export const CasoProvider = ({ children }) => {
         }));
     };
 
+    const handleDecimal = (numero) => {
+        if (typeof numero === "string" && numero.search(",") === 1) {
+            return numero.replace(",", ".");
+        } else return numero;
+    };
+
     return (
-        <CasoContext.Provider value={{ casos, casoAtual, isLoadingCasos, todosCasos, deletarCaso, carregarCaso, limparCaso, atualizarDadosCaso, atualizarCaso, inserirCaso }}>
+        <CasoContext.Provider value={{ casos, casoAtual, isLoadingCasos, todosCasos, deletarCaso, carregarCaso, limparCaso, atualizarDadosCaso, atualizarCaso, inserirCaso, handleDecimal }}>
             {children}
         </CasoContext.Provider>
     );
