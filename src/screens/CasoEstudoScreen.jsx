@@ -1,5 +1,8 @@
 import React, { useState, useContext, useCallback, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, BackHandler, Alert } from 'react-native'; 
+import { View, Text, StyleSheet, ScrollView, BackHandler, Alert, Dimensions } from 'react-native'; 
+import { generatePDF } from 'react-native-html-to-pdf';
+import Pdf from 'react-native-pdf';
+import Share from 'react-native-share';
 import { useFocusEffect } from '@react-navigation/native';
 import BotaoIcon from '../components/botaoIcon'; 
 import Botao from '../components/botao';
@@ -16,7 +19,7 @@ import { FormParametrosVentilador } from '../components/forms/FormParametrosVent
 
 export function CasoEstudoScreen({ navigation }) {
     const { logout } = useContext(AuthContext);
-    const { limparCaso, atualizarCaso, inserirCaso, casoAtual } = useContext(CasoContext);
+    const { limparCaso, atualizarCaso, inserirCaso, casoAtual, pdfPath, setPdfPath} = useContext(CasoContext);
 
     const [historicoPassos, setHistoricoPassos] = useState([1]);
     const [showProximoBotao, setShowProximoBotao] = useState(true);
@@ -101,6 +104,10 @@ export function CasoEstudoScreen({ navigation }) {
     };
 
     const handleBack = () => {
+        if (pdfPath) {
+            setPdfPath(null);
+            return true;
+        }
         if (passo > 1) {
             passoAnterior();
             return true;
@@ -146,6 +153,37 @@ export function CasoEstudoScreen({ navigation }) {
         }
     }
 
+    const handleExportarPDF = async () => {
+        let options = {
+            html: '<h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1>',
+            fileName: 'test',
+        };
+
+        let results = await generatePDF(options);
+        const source = {uri:`file://${results.filePath}`};
+        setPdfPath(source);
+        console.log(results);
+    }
+
+    const handleCompartilharPDF = async () => {
+        if (!pdfPath || !pdfPath.uri) {
+            return Alert.alert("Erro", "Nenhum arquivo PDF encontrado para compartilhar.");
+        }
+
+        let options = {
+            title: 'Compartilhar Caso Clínico',
+            message: 'Segue o relatório de ventilação mecânica do VentDecide.',
+            url: pdfPath.uri,
+            type: 'application/pdf',
+            failOnCancel: false
+        };
+        try {
+            const shareResponse = await Share.open(options);
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
     useFocusEffect(
         useCallback(() => {
             const subscription = BackHandler.addEventListener('hardwareBackPress', handleBack);
@@ -186,20 +224,49 @@ export function CasoEstudoScreen({ navigation }) {
         <SafeAreaView style={styles.background}>
             <BotaoIcon icon="arrow-left" onPress={handleBack} style={styles.botaoVoltar}/>
             <BotaoIcon icon="logout-variant" onPress={handleLogout} style={styles.botaoLogout}/>
-            <ScrollView
-                ref={scrollViewRef} 
-                contentContainerStyle={styles.container}
-                keyboardShouldPersistTaps="handled"
-            >
-                {renderizarPasso()}
-                {showProximoBotao && passo < TOTAL_PASSOS && (
-                    <Botao style={styles.botao} textoBotao="Próximo" corBotao="#4169E1" onPress={proximoPasso}/>
-                )}
+            {pdfPath ? 
+                <View style={styles.containerPdfVisualizador}>
+                    <Pdf
+                        source={pdfPath}
+                        style={styles.pdf}
+                        onLoadComplete={(numberOfPages, filePath) => {
+                            console.log(`Número de páginas: ${numberOfPages}`);
+                        }}
+                        onError={(error) => {
+                            console.log("Erro no leitor de PDF:", error);
+                        }}
+                    />
+                    {/* Botão de compartilhar fixado na parte inferior */}
+                    <View style={styles.containerBotaoFixo}>
+                        <Botao 
+                            style={styles.botaoCompartilhar} 
+                            textoBotao="Compartilhar" 
+                            corBotao="#4169E1" 
+                            onPress={handleCompartilharPDF}
+                        />
+                    </View>
+                </View>  
+            : 
+                <>
+                    <ScrollView
+                        ref={scrollViewRef} 
+                        contentContainerStyle={styles.container}
+                        keyboardShouldPersistTaps="handled"
+                    >
+                        {renderizarPasso()}
+                        {showProximoBotao && passo < TOTAL_PASSOS && (
+                            <Botao style={styles.botao} textoBotao="Próximo" corBotao="#4169E1" onPress={proximoPasso}/>
+                        )}
 
-                {passo === TOTAL_PASSOS && (
-                    <Botao style={styles.botao} textoBotao="Salvar Caso" corBotao="#4169E1" onPress={handleSalvar}/>
-                )}
-            </ScrollView>
+                        {passo === TOTAL_PASSOS && (
+                            <>
+                                <Botao style={styles.botao} textoBotao="Salvar Caso" corBotao="#4169E1" onPress={handleSalvar}/>
+                                <Botao style={styles.botao} textoBotao="Exportar PDF" corBotao="#4169E1" onPress={handleExportarPDF}/>
+                            </>
+                        )}
+                    </ScrollView>
+                </>   
+            }
         </SafeAreaView>
     );
 }
@@ -260,5 +327,28 @@ const styles = StyleSheet.create({
         width: "80%",
         backgroundColor: "#D9D9D9",
         color: "#1E1E1E",
+    },
+    botaoCompartilhar: {
+        width: '90%',
+        borderRadius: 8,
+        alignSelf: "center",
+    },
+    containerPdfVisualizador: {
+        flex: 1,
+        backgroundColor: '#F0F4F8',
+        paddingTop: 90, 
+    },
+    pdf: {
+        flex: 1,
+        width: Dimensions.get('window').width,
+        height: Dimensions.get('window').height,
+        backgroundColor: '#F0F4F8',
+    },
+    containerBotaoFixo: {
+        backgroundColor: '#F0F4F8',
+        paddingVertical: 15,
+        borderTopWidth: 1,
+        borderColor: '#E2E8F0',
+        justifyContent: 'center',
     }
 });

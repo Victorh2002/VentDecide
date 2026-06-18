@@ -53,7 +53,8 @@ const CASO_INICIAL = {
 export const CasoProvider = ({ children }) => {
     const [casos, setCasos] = useState([]);
     const [casoAtual, setCasoAtual] = useState(CASO_INICIAL);
-    const [isLoadingCasos, setIsLoadingCaso] = useState(false);
+    const [isLoadingCasos, setIsLoadingCaso] = useState(false);    
+    const [pdfPath, setPdfPath] = useState(null);
     
     const isConnected = useNetworkStatus();
 
@@ -191,7 +192,7 @@ export const CasoProvider = ({ children }) => {
     };
 
     return (
-        <CasoContext.Provider value={{ casos, casoAtual, isLoadingCasos, todosCasos, deletarCaso, carregarCaso, limparCaso, atualizarDadosCaso, atualizarCaso, inserirCaso, handleDecimal }}>
+        <CasoContext.Provider value={{ casos, casoAtual, isLoadingCasos, pdfPath, setPdfPath, todosCasos, deletarCaso, carregarCaso, limparCaso, atualizarDadosCaso, atualizarCaso, inserirCaso, handleDecimal }}>
             {children}
         </CasoContext.Provider>
     );
