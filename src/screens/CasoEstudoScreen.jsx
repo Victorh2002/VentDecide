@@ -154,9 +154,110 @@ export function CasoEstudoScreen({ navigation }) {
     }
 
     const handleExportarPDF = async () => {
+        const dicionarioCampos = {
+            caseName: "Nome do Caso",
+            patientIdentifier: "Código de Prontuário",
+            birthDate: "Data de Nascimento",
+            gender: "Gênero",
+            principalDiagnosis: "Diagnóstico Principal",
+            height: "Altura (cm)",
+            previousConditions: "Condições Prévias",
+            otherConditions: "Outras Condições",
+            sedationBlocker: "Uso de Sedação/Bloqueador",
+            intubationReasons: "Motivos da Intubação",
+            otherIntubationReason: "Outro Motivo de Intubação",
+            ph: "pH",
+            paco2: "PaCO₂ (mmHg)",
+            pao2: "PaO₂ (mmHg)",
+            hco3: "HCO₃⁻ (mEq/L)",
+            be: "Excesso de Base (BE)",
+            sao2: "SaO₂ (%)",
+            fio2_gasometry: "FiO₂ da Gasometria (%)",
+            pao2Fio2Ratio: "Relação PaO₂/FiO₂",
+            acidBaseStatus: "Interpretação Ácido-Base",
+            na: "Sódio (Na⁺)",
+            cl: "Cloro (Cl⁻)",
+            albumin: "Albumina",
+            anionGap: "Gap Aniônico",
+            anionGapCorrected: "Gap Aniônico Corrigido",
+            ventilationMode: "Modo Ventilatório",
+            vt_vcv: "Volume Corrente (VT)",
+            flow_vcv: "Fluxo (VCV)",
+            ti_vcv: "Tempo Inspiratório (Ti)",
+            pip_pcv: "Pressão Inspiratória",
+            ti_pcv: "Tempo Inspiratório (Ti)",
+            ps_psv: "Pressão de Suporte",
+            peep_psv: "PEEP (cmH₂O)",
+            rr: "Frequência Respiratória (RR)",
+            peep: "PEEP (cmH₂O)",
+            fio2_ventilation: "FiO₂ do Ventilador (%)",
+            trigger: "Disparo (Trigger)"
+        };
+        
+        let html = "";
+
+        let index = 0;
+
+        const keyCasoAtual = Object.keys(casoAtual);
+
+        const indexAlbumin = keyCasoAtual.indexOf("albumin");
+        if (indexAlbumin !== -1) {
+            keyCasoAtual.splice(indexAlbumin, 1); 
+        }
+        keyCasoAtual.splice(23, 0, "albumin");
+
+        for (const key of keyCasoAtual) {
+            if ((key !== 'id' && key !== 'createdAt' && key !== 'updatedAt' && key !== 'deletedAt' && key !== 'authorId') && (casoAtual[key] !== null && casoAtual[key] !== "" && casoAtual[key].length !== 0)) {
+                if (casoAtual[key] instanceof Date) {
+                    html += `<p>${dicionarioCampos[key]}: ${casoAtual[key].toLocaleDateString('pt-BR')}</p>`
+                } else if (key === 'ventilationMode') {
+                    html += `<p>${dicionarioCampos[key]}: ${casoAtual[key].toUpperCase()}</p>`
+                } else if (key === 'gender') { 
+                    html += `<p>${dicionarioCampos[key]}: ${casoAtual[key].charAt(0).toUpperCase() + casoAtual[key].slice(1)}</p>`
+                } else if (key === 'intubationReasons' || key === 'previousConditions') {
+                    let elements = "";
+
+                    for (const element of casoAtual[key]) {
+                        console.log(element);
+                        if (elements === "") {
+                            elements = element;
+                        } else {
+                            elements += `, ${element}`;
+                        }
+                    }
+
+                    html += `<p>${dicionarioCampos[key]}: ${elements}</p>`
+                } else if (key === 'sedationBlocker') {
+                    {casoAtual[key] ? html += `<p>${dicionarioCampos[key]}: Sim</p>`: html += `<p>${dicionarioCampos[key]}: Não</p>`}
+                } else {
+                    html += `<p>${dicionarioCampos[key]}: ${casoAtual[key]}</p>`
+                }   
+            }
+
+            index++;
+        }
+
+        console.log(keyCasoAtual);
+
         let options = {
-            html: '<h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1><h1>PDF TEST</h1>',
-            fileName: 'test',
+            html: ` <html>
+                        <head>
+                            <style>
+                                p {
+                                    font-size: 24px
+                                }
+                                h1 {
+                                    font-size: 50px
+                                }
+                            </style>
+                        </head>
+                        <body>
+                            <img src="https://electric-amoeba-light.ngrok-free.app/logoventdecide.png" width='100' height='100'>
+                            <h1>Prontuário:</h1>
+                            ${html}
+                        </body>
+                    </html>`,
+            fileName: 'prontuario',
         };
 
         let results = await generatePDF(options);

@@ -19,7 +19,18 @@ export function FormParametrosVentilador(){
     useEffect(() => {
         const pesoPredito = calculosService.calculatePredictedWeight(casoAtual.height, casoAtual.gender);
 
-        const suggestions = calculosService.getVentilationSuggestions(casoAtual.intubationReasons, pesoPredito);
+        let suggestions = calculosService.getVentilationSuggestions(casoAtual.intubationReasons, pesoPredito);
+
+        if (casoAtual.ventilationMode === "") {
+            suggestions = calculosService.getVentilationSuggestions(casoAtual.intubationReasons, pesoPredito);
+            atualizarDadosCaso({
+                ventilationMode: "vcv",
+                vt_vcv: suggestions.vt_vcv,
+                rr: suggestions.rr,
+                peep: suggestions.peep,
+                ti_vcv: suggestions.ti_vcv,
+            });   
+        }
 
         let text = 'Com base nos dados fornecidos, aqui estão algumas recomendações como ponto de partida.\n\n';
 
@@ -39,15 +50,6 @@ export function FormParametrosVentilador(){
         }
 
         setSuggestionText(text);
-
-        atualizarDadosCaso({
-            ventilationMode: "vcv",
-            vt_vcv: suggestions.vt_vcv,
-            rr: suggestions.rr,
-            peep: suggestions.peep,
-            ti_vcv: suggestions.ti_vcv,
-        });
-
     }, []);
 
     return (

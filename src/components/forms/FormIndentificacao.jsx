@@ -194,6 +194,7 @@ export function FormIndentificacao(){
                 onPress={() => {
                     atualizarDadosCaso({ sedationBlocker: !casoAtual.sedationBlocker });
                 }}
+                color='#4169E1'
             />
 
             <EditNameDialog
