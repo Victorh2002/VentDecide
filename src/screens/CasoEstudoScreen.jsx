@@ -138,18 +138,26 @@ export function CasoEstudoScreen({ navigation }) {
             return Alert.alert("Campos Incompletos", validationResult.message);
         }
 
+        let response;
+
         try {
             if (casoAtual.id) {
-                await atualizarCaso(casoAtual.id);
+                response = await atualizarCaso(casoAtual.id);
             } else {
-                await inserirCaso();
+                response = await inserirCaso();
             }
+
             Alert.alert("Sucesso", "O caso foi salvo com sucesso!");
             limparCaso();
             navigation.goBack();
         } catch (error) {
-            const errorMessage = error.response?.data?.error || "Não foi possível salvar o caso. Tente novamente.";
-            Alert.alert("Erro ao Salvar", errorMessage);
+            if (error.cause === "connection_error") {
+                Alert.alert("Sem Conexão", "Por favor, verifique sua conexão com a internet.");
+            } else {
+                console.log(error);
+                const errorMessage = error.response?.data?.error || "Não foi possível salvar o caso. Tente novamente.";
+                Alert.alert("Erro ao Salvar", errorMessage);
+            }
         }
     }
 

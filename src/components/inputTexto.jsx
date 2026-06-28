@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { TextInput } from 'react-native-paper';
 
-const InputTexto = ({ label, style, placeholder, value, onChangeText, maxLength, multiline }) => {
+const InputTexto = ({ label, style, placeholder, value, onChangeText, maxLength, multiline, keyboardType }) => {
     return (
         <TextInput 
             label={label} 
@@ -15,6 +15,7 @@ const InputTexto = ({ label, style, placeholder, value, onChangeText, maxLength,
             activeOutlineColor='#4169E1'
             maxLength={maxLength}
             multiline={multiline}
+            keyboardType={keyboardType}
         />
     );
 };

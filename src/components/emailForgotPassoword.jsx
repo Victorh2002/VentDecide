@@ -25,11 +25,12 @@ const EmailForgotPassword = ({ visible, onDismiss, onSave, initialValue = '' }) 
                         onChangeText={setText}
                         mode="outlined"
                         autoFocus
+                        activeOutlineColor='#4169E1'
                     />
                 </Dialog.Content>
                 <Dialog.Actions>
-                    <Button onPress={onDismiss}>Cancelar</Button>
-                    <Button onPress={handleSave}>Enviar</Button>
+                    <Button textColor='#4169E1' onPress={onDismiss}>Cancelar</Button>
+                    <Button textColor='#4169E1' onPress={handleSave}>Enviar</Button>
                 </Dialog.Actions>
             </Dialog>
         </Portal>

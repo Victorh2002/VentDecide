@@ -1,7 +1,7 @@
 import React, { createContext, useState } from 'react';
 import { Alert } from 'react-native';
 import { casoService } from '../services/casoService';
-import { useNetworkStatus } from '../hooks/useNetworkStatus'; 
+import { checkNetworkConnectivity } from '../utils/networkStatus';
 
 export const CasoContext = createContext();
 
@@ -56,11 +56,21 @@ export const CasoProvider = ({ children }) => {
     const [isLoadingCasos, setIsLoadingCaso] = useState(false);    
     const [pdfPath, setPdfPath] = useState(null);
     
-    const isConnected = useNetworkStatus();
-
     const todosCasos = async () => {
-        if (!isConnected) {
-            return Alert.alert("Sem Conexão", "Por favor, verifique sua conexão com a internet.");
+        const connected = await checkNetworkConnectivity();
+        if (!connected) {
+            Alert.alert("Sem Conexão", "Por favor, verifique sua conexão com a internet e tente novamente.",
+                [
+                    {
+                        text: "Tentar Novamente", onPress: () => todosCasos()
+                    },
+                    {
+                        text: "OK"
+                    }
+                ]
+            );
+            setCasos([]); 
+            return; 
         }
 
         setIsLoadingCaso(true); 
@@ -68,8 +78,7 @@ export const CasoProvider = ({ children }) => {
             const response = await casoService.todosCasos();
             setCasos(response.data);
         } catch (error) {
-            console.error("Erro ao buscar casos no contexto:", error);
-            setCasos([]); 
+            console.log(error);
         } finally {
             setIsLoadingCaso(false); 
         }
@@ -90,7 +99,8 @@ export const CasoProvider = ({ children }) => {
     }
 
     const deletarCaso = async (idCaso) => {
-        if (!isConnected) {
+        const connected = await checkNetworkConnectivity();
+        if (!connected) {
             return Alert.alert("Sem Conexão", "Por favor, verifique sua conexão com a internet.");
         }
         
@@ -106,8 +116,9 @@ export const CasoProvider = ({ children }) => {
     };
 
     const atualizarCaso = async (idCaso) => {
-        if (!isConnected) {
-            return Alert.alert("Sem Conexão", "Por favor, verifique sua conexão com a internet.");
+        const connected = await checkNetworkConnectivity();
+        if (!connected) {
+            throw new Error("Sem conexao", {cause: "connection_error"});;
         }
 
         setIsLoadingCaso(true);
@@ -143,8 +154,9 @@ export const CasoProvider = ({ children }) => {
     }
     
     const inserirCaso = async () => {
-        if (!isConnected) {
-            return Alert.alert("Sem Conexão", "Por favor, verifique sua conexão com a internet.");
+        const connected = await checkNetworkConnectivity();
+        if (!connected) {
+            throw new Error("Sem conexao", {cause: "connection_error"});;
         }
 
         try {

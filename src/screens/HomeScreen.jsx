@@ -15,13 +15,14 @@ export function HomeScreen({navigation}) {
     const { login } = useContext(AuthContext); 
 
     const handleEntrarCadastro = () => {
-        navigation.navigate("Cadastro")
+        navigation.navigate("Cadastro");
     };
 
     const handleLogin = async () => {
         try {
             await login(email.trim(), password);
         } catch (error) {
+            console.log(error);
             Alert.alert("Erro", "Credenciais inválidas. Tente novamente.");
         }
     }; 

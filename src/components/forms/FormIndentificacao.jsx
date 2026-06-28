@@ -28,6 +28,7 @@ export function FormIndentificacao(){
     const [dataAux, setDataAux] = useState(
         casoAtual.birthDate instanceof Date ? casoAtual.birthDate.toLocaleDateString('pt-BR') : ''
     );
+    const [dataAuxOld, setDataAuxOld] = useState('');
 
     dayjs.extend(customParseFormat);
 
@@ -63,6 +64,11 @@ export function FormIndentificacao(){
             atualizarDadosCaso({ caseName: novoNome.trim() });
         }
     };
+
+    const handleData = (data) => {
+        setDataAuxOld(dataAux);
+        setDataAux(data);
+    };
     
     useEffect(() => {
         if (dataAux.length === 10) {
@@ -76,6 +82,8 @@ export function FormIndentificacao(){
             }
         } else if (dataAux.length > 10) {
             setDataAux(dataAux.slice(0, dataAux.length-1))
+        } else if ((dataAux.length === 2 || dataAux.length === 5) && dataAuxOld.length < dataAux.length) {
+            setDataAux(dataAux + '/');
         }
     }, [dataAux]);
 
@@ -125,7 +133,8 @@ export function FormIndentificacao(){
                 style={styles.inputData}
                 value={dataAux}
                 maxLength={10}
-                onChangeText={(dataAux) => setDataAux(dataAux)}
+                onChangeText={(value) => handleData(value)}
+                keyboardType="numeric"
             />
             <View style={styles.containerDados}>
                 <Text style={styles.textDados}>Idade</Text>

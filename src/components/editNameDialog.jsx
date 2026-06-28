@@ -25,11 +25,12 @@ const EditNameDialog = ({ visible, onDismiss, onSave, initialValue = '' }) => {
                         onChangeText={setText}
                         mode="outlined"
                         autoFocus
+                        activeOutlineColor='#4169E1'
                     />
                 </Dialog.Content>
                 <Dialog.Actions>
-                    <Button onPress={onDismiss}>Cancelar</Button>
-                    <Button onPress={handleSave}>Salvar</Button>
+                    <Button textColor='#4169E1' onPress={onDismiss}>Cancelar</Button>
+                    <Button textColor='#4169E1' onPress={handleSave}>Salvar</Button>
                 </Dialog.Actions>
             </Dialog>
         </Portal>
