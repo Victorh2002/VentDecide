@@ -72,7 +72,6 @@ export const AuthProvider = ({ children }) => {
         isLoggedIn();
     }, []);
 
-
     return (
         <AuthContext.Provider value={{ token, isLoading, setAuthHeader, login, logout, isLoggedIn }}>
             {children}

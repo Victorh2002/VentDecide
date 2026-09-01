@@ -1,11 +1,12 @@
-import React, { useContext } from 'react';
-import { View, ActivityIndicator } from 'react-native';
-import { PaperProvider, MD3DarkTheme, MD3LightTheme } from 'react-native-paper';
+import React, { useContext, useState } from 'react';
+import { View, ActivityIndicator, StatusBar } from 'react-native';
+import { PaperProvider } from 'react-native-paper';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { AuthProvider, AuthContext } from './src/contexts/AuthContext';
 import { CasoProvider } from './src/contexts/CasoContext';
+import { ThemeProvider, ThemeContext } from './src/contexts/ThemeContext';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { CadastroScreen } from './src/screens/CadastroScreen';
 import { MenuScreen } from './src/screens/MenuScreen';
@@ -56,27 +57,35 @@ const AppNavigator = () => {
     );
 };
 
-const AppTheme = {
-    ...MD3LightTheme,
-    colors: {
-        ...MD3LightTheme.colors,
-        primary: '#14AE5C',   
-        background: '#FFFFFF',
-        surface: '#F5F5F5',
-        text: '#1E1E1E',
-        onSurface: '#1E1E1E',
-    },
-};
+const AppContents = () => {
+    const { darkMode } = useContext(ThemeContext);
 
-export default function App() {
-    
     return (
-        <PaperProvider theme={AppTheme}>
+        <PaperProvider>
             <AuthProvider>
                 <CasoProvider>
                     <AppNavigator />
+                    {darkMode ? 
+                        <StatusBar 
+                            animated={"true"}
+                            barStyle={"light-content"}
+                        />
+                        :
+                        <StatusBar 
+                            animated={"true"}
+                            barStyle={"dark-content"}
+                        />
+                    }
                 </CasoProvider>
             </AuthProvider>
         </PaperProvider>
+    );
+}
+
+export default function App() {
+    return (
+        <ThemeProvider>
+            <AppContents/>
+        </ThemeProvider>
     );
 }

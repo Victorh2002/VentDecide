@@ -11,7 +11,6 @@ const inputSenha = ({ label, style, placeholder, value, onChangeText }) => {
             value={value} 
             onChangeText={onChangeText} 
             underlineColor="transparent" 
-            activeUnderlineColor='black'
             activeOutlineColor='#4169E1'
             secureTextEntry
         />

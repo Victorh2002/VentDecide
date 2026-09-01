@@ -101,29 +101,6 @@ export function FormAnionGap({setShowProximoBotao, scrollToEnd}){
 }
 
 const styles = StyleSheet.create({
-    container: {
-        padding: 20,
-    },
-    radioButtonRow: {
-        flexDirection: 'row',
-        alignItems: 'center', 
-        justifyContent: 'flex-start',
-        marginHorizontal: -23,  
-    },
-    containerRadioButton: {
-        marginBottom: 24,
-    },
-    containerDados: {
-        marginBottom: 25,
-    },
-    radioButtonLabel: {
-        fontSize: 16,
-        marginRight: 20
-    },
-    background: {
-        flex: 1,
-        backgroundColor: 'white',
-    },
     formContainer: {
         paddingTop: 50,
         paddingHorizontal: '5%',
@@ -148,24 +125,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         marginBottom: 8, 
     },
-    textDadosPlacholder: {
-        fontSize: 16,
-        color: "#767676"
-    },
     input: {
-        marginBottom: 25,
-        width: "80%",
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
-    },
-    inputOutro: {
-        marginLeft: 16,
-        marginRight: 16,
-        marginBottom: 10,
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
-    },
-    inputData: {
         marginBottom: 25,
         width: "80%",
         backgroundColor: "#D9D9D9",

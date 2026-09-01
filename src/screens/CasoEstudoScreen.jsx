@@ -252,15 +252,27 @@ export function CasoEstudoScreen({ navigation }) {
                         <head>
                             <style>
                                 p {
-                                    font-size: 24px
+                                    font-size: 20px;
                                 }
                                 h1 {
-                                    font-size: 50px
+                                    font-size: 30px;
+                                }
+                                .logoContainer {
+                                    display: flex;
+                                    flex-direction: row;
+                                    align-items: center;
+                                    gap: 20px;
+                                }
+                                .logoTitle {
+                                    font-size: 40px;
                                 }
                             </style>
                         </head>
                         <body>
-                            <img src="https://electric-amoeba-light.ngrok-free.app/logoventdecide.png" width='100' height='100'>
+                            <div class='logoContainer'>
+                                <img src="https://electric-amoeba-light.ngrok-free.app/logoventdecide.png" width='100' height='100'>
+                                <h1 class='logoTitle'>VentDecide</h1>
+                            </div>
                             <h1>Prontuário:</h1>
                             ${html}
                         </body>

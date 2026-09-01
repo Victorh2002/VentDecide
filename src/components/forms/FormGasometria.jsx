@@ -99,6 +99,20 @@ export function FormGasometria({setShowProximoBotao, scrollToEnd}){
                 value={String(casoAtual.fio2_gasometry || '')}
                 onChangeText={(value) => atualizarDadosCaso({ fio2_gasometry: value })}
             />
+            <InputTexto
+                label="Ppico (cmH₂O)"
+                placeholder="<35"
+                style={styles.input}
+                value={String(casoAtual.ppico || '')}
+                onChangeText={(value) => atualizarDadosCaso({ ppico: value })}
+            />
+            <InputTexto
+                label="Pplato (cmH₂O)"
+                placeholder="≤30"
+                style={styles.input}
+                value={String(casoAtual.pplato || '')}
+                onChangeText={(value) => atualizarDadosCaso({ pplato: value })}
+            />
 
             <Botao style={styles.botao} textoBotao="Calcular" corBotao="#4169E1" onPress={handleCalcular}/>
 
@@ -114,29 +128,6 @@ export function FormGasometria({setShowProximoBotao, scrollToEnd}){
 }
 
 const styles = StyleSheet.create({
-    container: {
-        padding: 20,
-    },
-    radioButtonRow: {
-        flexDirection: 'row',
-        alignItems: 'center', 
-        justifyContent: 'flex-start',
-        marginHorizontal: -23,  
-    },
-    containerRadioButton: {
-        marginBottom: 24,
-    },
-    containerDados: {
-        marginBottom: 25,
-    },
-    radioButtonLabel: {
-        fontSize: 16,
-        marginRight: 20
-    },
-    background: {
-        flex: 1,
-        backgroundColor: 'white',
-    },
     formContainer: {
         paddingTop: 50,
         paddingHorizontal: '5%',
@@ -145,10 +136,6 @@ const styles = StyleSheet.create({
         fontSize: 28,
         fontWeight: "bold",
         marginBottom: 10,
-    },
-    text: {
-        fontSize: 20,
-        marginBottom: 30,
     },
     botao: {
         width: '100%',
@@ -161,24 +148,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         marginBottom: 8, 
     },
-    textDadosPlacholder: {
-        fontSize: 16,
-        color: "#767676"
-    },
     input: {
-        marginBottom: 25,
-        width: "80%",
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
-    },
-    inputOutro: {
-        marginLeft: 16,
-        marginRight: 16,
-        marginBottom: 10,
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
-    },
-    inputData: {
         marginBottom: 25,
         width: "80%",
         backgroundColor: "#D9D9D9",

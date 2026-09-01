@@ -28,6 +28,8 @@ const CASO_INICIAL = {
     be: null,
     sao2: null,
     fio2_gasometry: null,
+    ppico: null,
+    pplato: null,
     pao2Fio2Ratio: null,
     acidBaseStatus: '',
     // --- Tela: Ânion Gap ---
@@ -128,7 +130,7 @@ export const CasoProvider = ({ children }) => {
 
             const camposNumericos = [
                 'height', 'ph', 'paco2', 'pao2', 'hco3', 'be', 'sao2', 'na', 'cl',
-                'fio2_gasometry', 'pao2Fio2Ratio', 'albumin', 'anionGap', 'anionGapCorrected', 
+                'fio2_gasometry', 'ppico', 'pplato', 'pao2Fio2Ratio', 'albumin', 'anionGap', 'anionGapCorrected', 
                 'vt_vcv', 'flow_vcv', 'ti_vcv', 'pip_pcv', 'ti_pcv', 'ps_psv', 'peep_psv', 
                 'rr', 'peep', 'fio2_ventilation'
             ];
@@ -165,7 +167,7 @@ export const CasoProvider = ({ children }) => {
 
             const camposNumericos = [
                 'height', 'ph', 'paco2', 'pao2', 'hco3', 'be', 'sao2', 'na', 'cl',
-                'fio2_gasometry', 'pao2Fio2Ratio', 'albumin', 'anionGap', 'anionGapCorrected', 
+                'fio2_gasometry', 'ppico', 'pplato', 'pao2Fio2Ratio', 'albumin', 'anionGap', 'anionGapCorrected', 
                 'vt_vcv', 'flow_vcv', 'ti_vcv', 'pip_pcv', 'ti_pcv', 'ps_psv', 'peep_psv', 
                 'rr', 'peep', 'fio2_ventilation'
             ];

@@ -13,7 +13,7 @@ const modoVentilatorio = [
 ];
 
 export function FormParametrosVentilador(){
-    const { casoAtual, atualizarDadosCaso } = useContext(CasoContext);
+    const { casoAtual, atualizarDadosCaso, handleDecimal } = useContext(CasoContext);
     const [suggestionText, setSuggestionText] = useState('');
 
     useEffect(() => {
@@ -187,10 +187,6 @@ const styles = StyleSheet.create({
         fontSize: 16,
         marginRight: 20
     },
-    background: {
-        flex: 1,
-        backgroundColor: 'white',
-    },
     formContainer: {
         paddingTop: 50,
         paddingHorizontal: '5%',
@@ -200,37 +196,7 @@ const styles = StyleSheet.create({
         fontWeight: "bold",
         marginBottom: 10,
     },
-    text: {
-        fontSize: 20,
-        marginBottom: 30,
-    },
-    botao: {
-        width: '50%',
-        borderRadius: 8,
-        marginBottom: 31
-    },
-    textDados: {
-        fontSize: 16,
-        marginBottom: 8, 
-    },
-    textDadosPlacholder: {
-        fontSize: 16,
-        color: "#767676"
-    },
     input: {
-        marginBottom: 25,
-        width: "80%",
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
-    },
-    inputOutro: {
-        marginLeft: 16,
-        marginRight: 16,
-        marginBottom: 10,
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
-    },
-    inputData: {
         marginBottom: 25,
         width: "80%",
         backgroundColor: "#D9D9D9",

@@ -71,19 +71,15 @@ export function FormIndentificacao(){
     };
     
     useEffect(() => {
-        if (dataAux.length === 10) {
-            let data = dataAux.split("/");
-            const ano = data[2];
-            const mes = data[1];
-            const dia = data[0];
-            data = ano + "-" + mes + "-" + dia;
+        if (dataAux.length === 8 && dataAux.length > dataAuxOld.length) {
+            const ano = dataAux.slice(4, 8);
+            const mes = dataAux.slice(2, 4);
+            const dia = dataAux.slice(0, 2);
+            const data = ano + "-" + mes + "-" + dia;
+            setDataAux(dia + "/" + mes + "/" + ano);
             if (dayjs(data, 'YYYY-MM-DD', true).isValid() === true) {
                 atualizarDadosCaso({ birthDate: dayjs(data, 'YYYY-MM-DD', true).toDate() });
             }
-        } else if (dataAux.length > 10) {
-            setDataAux(dataAux.slice(0, dataAux.length-1))
-        } else if ((dataAux.length === 2 || dataAux.length === 5) && dataAuxOld.length < dataAux.length) {
-            setDataAux(dataAux + '/');
         }
     }, [dataAux]);
 
@@ -217,20 +213,12 @@ export function FormIndentificacao(){
 }
 
 const styles = StyleSheet.create({
-    container: {
-        padding: 20,
-    },
     titleContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         marginBottom: 10,
         marginRight: 40
-    },
-    title: {
-        fontSize: 28,
-        fontWeight: "bold",
-        flex: 1,
     },
     radioButtonRow: {
         flexDirection: 'row',
@@ -244,14 +232,6 @@ const styles = StyleSheet.create({
     containerDados: {
         marginBottom: 25,
     },
-    radioButtonLabel: {
-        fontSize: 16,
-        marginRight: 20
-    },
-    background: {
-        flex: 1,
-        backgroundColor: 'white',
-    },
     formContainer: {
         paddingTop: 50,
         paddingHorizontal: '5%',
@@ -264,11 +244,6 @@ const styles = StyleSheet.create({
     text: {
         fontSize: 20,
         marginBottom: 30,
-    },
-    botao: {
-        width: '50%',
-        borderRadius: 8,
-        marginBottom: 31
     },
     textDados: {
         fontSize: 16,
