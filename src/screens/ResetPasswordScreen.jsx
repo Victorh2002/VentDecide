@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import { useState, useContext } from 'react';
 import { View, Text, StyleSheet, Alert } from 'react-native';
 import InputSenha from '../components/inputSenha';
 import Botao from '../components/botao';
 import { authService } from '../services/authService'
 import { useNavigation } from '@react-navigation/native';
+import { ThemeContext } from '../contexts/ThemeContext';
 
 export function ResetPasswordScreen({ route }) {
     const { token } = route.params;
@@ -12,6 +13,8 @@ export function ResetPasswordScreen({ route }) {
 
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+
+    const { getColourElement } = useContext(ThemeContext);
 
     const handleResetPassoword = async () => {
         if (password === '' || confirmPassword === '') {
@@ -51,11 +54,11 @@ export function ResetPasswordScreen({ route }) {
     };
 
     return (
-        <View style={styles.container}>
-            <Text style={styles.title}>Redefinir Senha</Text>
-            <InputSenha label="Senha" placeholder="Digite a Senha" style={styles.input} value={password} onChangeText={setPassword}/>
-            <InputSenha label="Confirmar Senha" placeholder="Digite novamente a Senha" style={styles.input} value={confirmPassword} onChangeText={setConfirmPassword}/>
-            <Botao style={styles.botao} textoBotao="Alterar Senha" corBotao="#4169E1" onPress={handleResetPassoword}/>
+        <View style={[styles.container, { backgroundColor: getColourElement('background') }]}>
+            <Text style={[styles.title, { color: getColourElement('text') }]}>Redefinir Senha</Text>
+            <InputSenha label="Senha" placeholder="Digite a Senha" style={[styles.input, { backgroundColor: getColourElement('input') }]} value={password} onChangeText={setPassword}/>
+            <InputSenha label="Confirmar Senha" placeholder="Digite novamente a Senha" style={[styles.input, { backgroundColor: getColourElement('input') }]} value={confirmPassword} onChangeText={setConfirmPassword}/>
+            <Botao style={styles.botao} textoBotao="Alterar Senha" corBotao={getColourElement('button')} onPress={handleResetPassoword}/>
         </View>
     );
 }
@@ -66,7 +69,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center', 
         alignItems: 'center', 
         padding: 20,
-        backgroundColor: '#F0F4F8'
     },
     title: { 
         fontSize: 24, 
@@ -76,8 +78,6 @@ const styles = StyleSheet.create({
     input: {
         marginBottom: 25,
         width: "80%",
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
     },
     botao: {
         width: '80%',

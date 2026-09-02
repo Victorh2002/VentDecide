@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, useContext } from 'react';
 import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
 import BotaoIcon from '../components/botaoIcon';
 import Botao from '../components/botao';
@@ -7,8 +7,10 @@ import InputSenha from '../components/inputSenha';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DropdownComponent from '../components/dropdown';
 import { authService } from '../services/authService'
+import { ThemeContext } from '../contexts/ThemeContext';
 
 export function CadastroScreen({ navigation }) {
+    const { getColourElement } = useContext(ThemeContext);
 
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
@@ -81,32 +83,32 @@ export function CadastroScreen({ navigation }) {
     ];
 
     return (
-        <SafeAreaView style={styles.background}>
+        <SafeAreaView style={[styles.background, { backgroundColor: getColourElement('background') }]}>
             <BotaoIcon icon="arrow-left" onPress={handleVoltarPress} style={styles.botaoVoltar}/>
             <ScrollView 
                 contentContainerStyle={styles.container}
                 keyboardShouldPersistTaps="handled"
             >
                 <View style={styles.formContainer}>
-                    <Text style={styles.title}>Cadastro</Text>
-                    <InputTexto label="Nome" placeholder="Digite o Nome Completo" style={styles.input} value={name} onChangeText={setName}/>
-                    <InputTexto label="Email" placeholder="Digite o Email" style={styles.input} value={email} onChangeText={setEmail}/>
+                    <Text style={[styles.title, {color: getColourElement('text')}]}>Cadastro</Text>
+                    <InputTexto label="Nome" placeholder="Digite o Nome Completo" style={[styles.input, {backgroundColor: getColourElement('input')}]} value={name} onChangeText={setName}/>
+                    <InputTexto label="Email" placeholder="Digite o Email" style={[styles.input, {backgroundColor: getColourElement('input')}]} value={email} onChangeText={setEmail}/>
                     <DropdownComponent
                         data={listaDeCargos}
                         label="Função/Cargo"
                         value={role}
                         onChange={setRole} // Passa a função 'setCargo' diretamente
                     />
-                    <InputTexto label="Registro Professional" placeholder="Digite o Código" style={styles.input} value={professionalId} onChangeText={setProfessionalId}/>
-                    <InputTexto label="Instituição" placeholder="Digite o Nome da Instituição" style={styles.input} value={institution} onChangeText={setInstitution}/>
+                    <InputTexto label="Registro Professional" placeholder="Digite o Código" style={[styles.input, {backgroundColor: getColourElement('input')}]} value={professionalId} onChangeText={setProfessionalId}/>
+                    <InputTexto label="Instituição" placeholder="Digite o Nome da Instituição" style={[styles.input, {backgroundColor: getColourElement('input')}]} value={institution} onChangeText={setInstitution}/>
                     <DropdownComponent
                         data={listaDeGeneros}
                         label="Gênero"
                         value={gender}
                         onChange={setGender} // Passa a função 'setCargo' diretamente
                     />
-                    <InputSenha label="Senha" placeholder="Digite a Senha" style={styles.input} value={password} onChangeText={setPassword}/>
-                    <InputSenha label="Confirmar Senha" placeholder="Digite novamente a Senha" style={styles.input} value={confirmPassword} onChangeText={setConfirmPassword}/>
+                    <InputSenha label="Senha" placeholder="Digite a Senha" style={[styles.input, {backgroundColor: getColourElement('input')}]} value={password} onChangeText={setPassword}/>
+                    <InputSenha label="Confirmar Senha" placeholder="Digite novamente a Senha" style={[styles.input, {backgroundColor: getColourElement('input')}]} value={confirmPassword} onChangeText={setConfirmPassword}/>
                     <View style={styles.containerBotao}>
                         <Botao style={styles.botao} textoBotao="Cadastrar-se" corBotao="#4169E1" onPress={handleCadastro}/>
                     </View>
@@ -122,7 +124,6 @@ const styles = StyleSheet.create({
     },
     background: {
         flex: 1,
-        backgroundColor: '#F0F4F8'
     },
     formContainer: {
         marginTop: 50, 
@@ -157,13 +158,5 @@ const styles = StyleSheet.create({
     input: {
         marginBottom: 25,
         width: "80%",
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
     },
-    inputData: {
-        marginBottom: 25,
-        width: "80%",
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
-    }
 });

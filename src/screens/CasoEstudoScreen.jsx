@@ -1,14 +1,16 @@
-import React, { useState, useContext, useCallback, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, BackHandler, Alert, Dimensions } from 'react-native'; 
+import { useState, useContext, useCallback, useRef, useEffect } from 'react';
+import { View, StyleSheet, ScrollView, BackHandler, Alert, Dimensions } from 'react-native'; 
 import { generatePDF } from 'react-native-html-to-pdf';
 import Pdf from 'react-native-pdf';
 import Share from 'react-native-share';
 import { useFocusEffect } from '@react-navigation/native';
 import BotaoIcon from '../components/botaoIcon'; 
 import Botao from '../components/botao';
+import MenuOpcoes from '../components/menuOpcoes';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthContext } from '../contexts/AuthContext';
 import { CasoContext } from '../contexts/CasoContext';
+import { ThemeContext } from '../contexts/ThemeContext';
 import { validateStep, validateStepFinal } from '../utils/validationService';
 
 import { FormIndentificacao } from '../components/forms/FormIndentificacao';
@@ -18,8 +20,12 @@ import { FormAnionGap } from '../components/forms/FormAnionGap';
 import { FormParametrosVentilador } from '../components/forms/FormParametrosVentilador';
 
 export function CasoEstudoScreen({ navigation }) {
+    const windowDimensions = Dimensions.get('window');
+    const screenDimensions = Dimensions.get('screen');
+
     const { logout } = useContext(AuthContext);
     const { limparCaso, atualizarCaso, inserirCaso, casoAtual, pdfPath, setPdfPath} = useContext(CasoContext);
+    const { getColourElement } = useContext(ThemeContext);
 
     const [historicoPassos, setHistoricoPassos] = useState([1]);
     const [showProximoBotao, setShowProximoBotao] = useState(true);
@@ -27,6 +33,12 @@ export function CasoEstudoScreen({ navigation }) {
 
     const TOTAL_PASSOS = 5;
     const scrollViewRef = useRef(null);
+
+    const [visible, setVisible] = useState(false);
+    const [dimensions, setDimensions] = useState({
+        window: windowDimensions,
+        screen: screenDimensions,
+    });
 
     const alertaGasometria = () => {
         Alert.alert(
@@ -87,22 +99,6 @@ export function CasoEstudoScreen({ navigation }) {
         }
     };
 
-    const handleLogout = () => {
-        Alert.alert(
-            "Deslogar",
-            "Dejesa deslogar do VentDecide?",
-            [
-                {
-                    text: "Sim",
-                    onPress: () => logout()
-                },
-                {
-                    text: "Não",
-                }
-            ]
-        );
-    };
-
     const handleBack = () => {
         if (pdfPath) {
             setPdfPath(null);
@@ -160,6 +156,10 @@ export function CasoEstudoScreen({ navigation }) {
             }
         }
     }
+
+    const handleShowMenu = () => {
+        setVisible(!visible);
+    };
 
     const handleExportarPDF = async () => {
         const dicionarioCampos = {
@@ -342,11 +342,11 @@ export function CasoEstudoScreen({ navigation }) {
     };
 
     return (
-        <SafeAreaView style={styles.background}>
+        <SafeAreaView style={[styles.background, { backgroundColor: getColourElement('background') }]}>
             <BotaoIcon icon="arrow-left" onPress={handleBack} style={styles.botaoVoltar}/>
-            <BotaoIcon icon="logout-variant" onPress={handleLogout} style={styles.botaoLogout}/>
+            <BotaoIcon icon="menu" onPress={handleShowMenu} style={styles.botaoLogout}/>
             {pdfPath ? 
-                <View style={styles.containerPdfVisualizador}>
+                <View style={[styles.containerPdfVisualizador, { backgroundColor: getColourElement('background')}]}>
                     <Pdf
                         source={pdfPath}
                         style={styles.pdf}
@@ -358,11 +358,11 @@ export function CasoEstudoScreen({ navigation }) {
                         }}
                     />
                     {/* Botão de compartilhar fixado na parte inferior */}
-                    <View style={styles.containerBotaoFixo}>
+                    <View style={[styles.containerBotaoFixo, { backgroundColor: getColourElement('background')}]}>
                         <Botao 
                             style={styles.botaoCompartilhar} 
                             textoBotao="Compartilhar" 
-                            corBotao="#4169E1" 
+                            corBotao={getColourElement('button')} 
                             onPress={handleCompartilharPDF}
                         />
                     </View>
@@ -376,18 +376,24 @@ export function CasoEstudoScreen({ navigation }) {
                     >
                         {renderizarPasso()}
                         {showProximoBotao && passo < TOTAL_PASSOS && (
-                            <Botao style={styles.botao} textoBotao="Próximo" corBotao="#4169E1" onPress={proximoPasso}/>
+                            <Botao style={styles.botao} textoBotao="Próximo" corBotao={getColourElement('button')} onPress={proximoPasso}/>
                         )}
 
                         {passo === TOTAL_PASSOS && (
                             <>
-                                <Botao style={styles.botao} textoBotao="Salvar Caso" corBotao="#4169E1" onPress={handleSalvar}/>
-                                <Botao style={styles.botao} textoBotao="Exportar PDF" corBotao="#4169E1" onPress={handleExportarPDF}/>
+                                <Botao style={styles.botao} textoBotao="Salvar Caso" corBotao={getColourElement('button')} onPress={handleSalvar}/>
+                                <Botao style={styles.botao} textoBotao="Exportar PDF" corBotao={getColourElement('button')} onPress={handleExportarPDF}/>
                             </>
                         )}
                     </ScrollView>
                 </>   
             }
+            <MenuOpcoes
+                visible={visible}
+                onDismiss={handleShowMenu}
+                anchor={{ x: dimensions.window.width - 20, y: 90 }}
+                contentStyle={{ backgroundColor: getColourElement('menu') }} 
+            />
         </SafeAreaView>
     );
 }
@@ -440,14 +446,10 @@ const styles = StyleSheet.create({
     input: {
         marginBottom: 25,
         width: "80%",
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
     },
     inputData: {
         marginBottom: 25,
         width: "80%",
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
     },
     botaoCompartilhar: {
         width: '90%',
@@ -456,7 +458,6 @@ const styles = StyleSheet.create({
     },
     containerPdfVisualizador: {
         flex: 1,
-        backgroundColor: '#F0F4F8',
         paddingTop: 90, 
     },
     pdf: {
@@ -466,10 +467,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#F0F4F8',
     },
     containerBotaoFixo: {
-        backgroundColor: '#F0F4F8',
         paddingVertical: 15,
-        borderTopWidth: 1,
-        borderColor: '#E2E8F0',
         justifyContent: 'center',
     }
 });

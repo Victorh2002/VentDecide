@@ -1,17 +1,28 @@
-import * as React from 'react';
+import { useContext } from 'react';
 import { TextInput } from 'react-native-paper';
+import { ThemeContext } from '../contexts/ThemeContext';
 
 const inputSenha = ({ label, style, placeholder, value, onChangeText }) => {
+    const { getColourElement } = useContext(ThemeContext);
+
     return (
         <TextInput 
-            label={label} 
+            label={label}
+            color 
             mode='outlined' 
-            placeholder={placeholder} 
-            style={style} 
+            placeholder={placeholder}
+            placeholderTextColor={getColourElement('placeholder')} 
+            style={style}
+            textColor={getColourElement('inputText')}
             value={value} 
             onChangeText={onChangeText} 
             underlineColor="transparent" 
-            activeOutlineColor='#4169E1'
+            activeOutlineColor={getColourElement('outlineInput')}
+            theme={{
+                colors: {
+                    onSurfaceVariant: getColourElement('placeholder')
+                }
+            }}
             secureTextEntry
         />
     );

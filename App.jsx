@@ -26,15 +26,7 @@ const linking = {
 };
 
 const AppNavigator = () => {
-    const { isLoading, token } = useContext(AuthContext);
-
-    if (isLoading) {
-        return (
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                <ActivityIndicator size="large" />
-            </View>
-        );
-    }
+    const { token } = useContext(AuthContext);
 
     return (
         <NavigationContainer linking={linking}>
@@ -58,26 +50,33 @@ const AppNavigator = () => {
 };
 
 const AppContents = () => {
-    const { darkMode } = useContext(ThemeContext);
+    const { darkMode, isLoadingTheme } = useContext(ThemeContext);
+    const { isLoadingAuth } = useContext(AuthContext);
 
+    if (isLoadingAuth || isLoadingTheme) {
+        return (
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                <ActivityIndicator size="large" />
+            </View>
+        );
+    }
+    
     return (
         <PaperProvider>
-            <AuthProvider>
-                <CasoProvider>
-                    <AppNavigator />
-                    {darkMode ? 
-                        <StatusBar 
-                            animated={"true"}
-                            barStyle={"light-content"}
-                        />
-                        :
-                        <StatusBar 
-                            animated={"true"}
-                            barStyle={"dark-content"}
-                        />
-                    }
-                </CasoProvider>
-            </AuthProvider>
+            <CasoProvider>
+                <AppNavigator />
+                {darkMode ? 
+                    <StatusBar 
+                        animated={"true"}
+                        barStyle={"light-content"}
+                    />
+                    :
+                    <StatusBar 
+                        animated={"true"}
+                        barStyle={"dark-content"}
+                    />
+                }
+            </CasoProvider>
         </PaperProvider>
     );
 }
@@ -85,7 +84,9 @@ const AppContents = () => {
 export default function App() {
     return (
         <ThemeProvider>
-            <AppContents/>
+            <AuthProvider>
+                <AppContents/>
+            </AuthProvider>
         </ThemeProvider>
     );
 }

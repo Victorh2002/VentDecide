@@ -1,17 +1,23 @@
-import React, { useState } from 'react';
+import { useState, useContext } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Dropdown } from 'react-native-element-dropdown';
+import { ThemeContext } from '../contexts/ThemeContext';
 
 const DropdownComponent = ({ data, label, value, onChange }) => {
     const [isFocus, setIsFocus] = useState(false);
 
+    const { getColourElement } = useContext(ThemeContext);
+
     return (
         <View style={styles.container}>
             <Dropdown
-                style={styles.dropdown}
-                placeholderStyle={styles.placeholderStyle}
-                selectedTextStyle={styles.selectedTextStyle}
-                inputSearchStyle={styles.inputSearchStyle}
+                style={[styles.dropdown, {backgroundColor: getColourElement('input')}]}
+                placeholderStyle={[styles.placeholderStyle, {color: getColourElement('placeholder')}]}
+                selectedTextStyle={[styles.selectedTextStyle, {color: getColourElement('inputText')}]}
+                inputSearchStyle={[styles.inputSearchStyle, {backgroundColor: getColourElement('input')}]}
+                containerStyle={{backgroundColor: getColourElement('input')}}
+                itemTextStyle={{color: getColourElement('inputText')}}
+                activeColor={getColourElement('input')}
                 iconStyle={styles.iconStyle}
                 data={data}
                 maxHeight={300}

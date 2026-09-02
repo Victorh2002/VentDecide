@@ -1,16 +1,18 @@
-import React from 'react';
+import { useContext } from 'react';
 import { View, Text, StyleSheet, Linking, ScrollView, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar, Card } from 'react-native-paper';
 import BotaoIcon from '../components/botaoIcon';
+import { ThemeContext } from '../contexts/ThemeContext';
 
 export function SobreScreen({ navigation }) {
+    const { getColourElement } = useContext(ThemeContext);
 
     return (
-        <SafeAreaView style={styles.background}>
+        <SafeAreaView style={[styles.background, { backgroundColor: getColourElement('background') }]}>
             <BotaoIcon icon="arrow-left" onPress={() => navigation.goBack()} style={styles.botaoVoltar} />
             <ScrollView style={styles.container}>
-                <Text style={styles.title}>Sobre o VentDecide</Text>
+                <Text style={[styles.title, { color: getColourElement('text') }]}>Sobre o VentDecide</Text>
 
                 <Card style={styles.card}>
                     <Card.Content>
@@ -69,7 +71,6 @@ export function SobreScreen({ navigation }) {
 const styles = StyleSheet.create({
     background: {
         flex: 1,
-        backgroundColor: '#F0F4F8',
     },
     container: {
         padding: 20,

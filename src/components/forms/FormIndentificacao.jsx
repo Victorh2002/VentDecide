@@ -1,9 +1,9 @@
-import React, { useState, useContext, useEffect } from 'react';
+import { useState, useContext, useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { RadioButton, Checkbox, IconButton } from 'react-native-paper';
-import InputTexto from '../inputTexto'
-import InputData from '../inputData'
+import InputTexto from '../inputTexto';
 import { CasoContext } from '../../contexts/CasoContext';
+import { ThemeContext } from '../../contexts/ThemeContext';
 import { calculosService } from '../../utils/calculosService';
 import EditNameDialog from '../editNameDialog';
 import dayjs from 'dayjs';
@@ -21,6 +21,7 @@ const CONDICOES_PREVIAS = [
 
 export function FormIndentificacao(){
     const { casoAtual, atualizarDadosCaso } = useContext(CasoContext);
+    const { getColourElement } = useContext(ThemeContext);
 
     const [showOutroInput, setShowOutroInput] = useState(false);
     const [auxOutro, setAuxOutro] = useState('');
@@ -96,50 +97,51 @@ export function FormIndentificacao(){
     return (
         <View style={styles.formContainer}>
             <View style={styles.titleContainer}>
-                <Text style={styles.title}>{casoAtual.caseName || 'Novo Caso'}</Text>
+                <Text style={[styles.title, { color: getColourElement('text') }]}>{casoAtual.caseName || 'Novo Caso'}</Text>
                 <IconButton
                     icon="pencil-outline"
+                    iconColor={getColourElement('text')}
                     size={30}
                     onPress={() => setIsDialogVisible(true)}
                 />
             </View>
-            <Text style={styles.text}>Identificação do Caso</Text>
+            <Text style={[styles.text, { color: getColourElement('text') }]}>Identificação do Caso</Text>
             <InputTexto
                 label="Código do Prontuário"
                 placeholder="Digite o Código"
-                style={styles.input}
+                style={[styles.input, { backgroundColor: getColourElement('input') }]}
                 value={casoAtual.patientIdentifier}
                 onChangeText={(value) => atualizarDadosCaso({ patientIdentifier: value })}
             />
             <View style={styles.containerRadioButton}>
-                <Text style={styles.textDados}>Sexo</Text>
+                <Text style={[styles.textDados, { color: getColourElement('text') }]}>Sexo</Text>
                 <RadioButton.Group
                     onValueChange={(value) => atualizarDadosCaso({ gender: value })}
                     value={casoAtual.gender}
                 >
                     <View style={styles.radioButtonRow}>
-                        <RadioButton.Item color='#4169E1' label="Masculino" value="masculino" position="leading" />
-                        <RadioButton.Item color='#4169E1' label="Feminino" value="feminino" position="leading" />
+                        <RadioButton.Item color={getColourElement('button')} label="Masculino" labelStyle={{color: getColourElement('text')}} value="masculino" position="leading" />
+                        <RadioButton.Item color={getColourElement('button')} label="Feminino" labelStyle={{color: getColourElement('text')}} value="feminino" position="leading" />
                     </View>
                 </RadioButton.Group>
             </View>
             <InputTexto
                 label="Data de Nascimento"
                 placeholder="DD/MM/AAAA"
-                style={styles.inputData}
+                style={[styles.inputData, { backgroundColor: getColourElement('input') }]}
                 value={dataAux}
                 maxLength={10}
                 onChangeText={(value) => handleData(value)}
                 keyboardType="numeric"
             />
             <View style={styles.containerDados}>
-                <Text style={styles.textDados}>Idade</Text>
-                {idade !== null ? <Text style={styles.textDados}>{idade} Anos</Text> : <Text style={styles.textDadosPlacholder}>Aguardando dados...</Text>}
+                <Text style={[styles.textDados, { color: getColourElement('text') }]}>Idade</Text>
+                {idade !== null ? <Text style={[styles.textDados, { color: getColourElement('text') }]}>{idade} Anos</Text> : <Text style={[styles.textDadosPlacholder, { color: getColourElement('placeholder') }]}>Aguardando dados...</Text>}
             </View>
             <InputTexto
                 label="Altura (em cm)"
                 placeholder="Digite a Altura"
-                style={styles.input}
+                style={[styles.input, { backgroundColor: getColourElement('input') }]}
                 value={String(casoAtual.height || '')}
                 onChangeText={(value) => atualizarDadosCaso({ height: value })}
                 keyboardType="numeric"
@@ -147,24 +149,25 @@ export function FormIndentificacao(){
             <InputTexto
                 label="Diagnóstico Principal"
                 placeholder="Digite o Diagnóstico"
-                style={styles.input}
+                style={[styles.input, { backgroundColor: getColourElement('input') }]}
                 value={casoAtual.principalDiagnosis}
                 onChangeText={(value) => atualizarDadosCaso({ principalDiagnosis: value })}
             />
             <View style={styles.containerDados}>
-                <Text style={styles.textDados}>Peso Predito</Text>
-                {pesoPredito !== null ? <Text style={styles.textDados}>{pesoPredito.toFixed(2)} Kg</Text> : <Text style={styles.textDadosPlacholder}>Aguardando dados...</Text>}
+                <Text style={[styles.textDados, { color: getColourElement('text') }]}>Peso Predito</Text>
+                {pesoPredito !== null ? <Text style={[styles.textDados, { color: getColourElement('text') }]}>{pesoPredito.toFixed(2)} Kg</Text> : <Text style={styles.textDadosPlacholder}>Aguardando dados...</Text>}
             </View>
             <View style={styles.containerDados}>
-                <Text style={styles.textDados}>IMC</Text>
-                {imc !== null ? <Text style={styles.textDados}>{imc.toFixed(2)}</Text> : <Text style={styles.textDadosPlacholder}>Aguardando dados...</Text>}
+                <Text style={[styles.textDados, { color: getColourElement('text') }]}>IMC</Text>
+                {imc !== null ? <Text style={[styles.textDados, { color: getColourElement('text') }]}>{imc.toFixed(2)}</Text> : <Text style={styles.textDadosPlacholder}>Aguardando dados...</Text>}
             </View>
-            <Text style={styles.textDados}>Condições Prévias Relevantes</Text>
+            <Text style={[styles.textDados, { color: getColourElement('text') }]}>Condições Prévias Relevantes</Text>
             {CONDICOES_PREVIAS.map((item) => (
                 <Checkbox.Item
                     key={item.key}
                     label={item.label}
-                    color='#4169E1'
+                    labelStyle={{color: getColourElement('text')}}
+                    color={getColourElement('button')}
 
                     status={
                         casoAtual.previousConditions.includes(item.key)
@@ -178,13 +181,14 @@ export function FormIndentificacao(){
 
             <Checkbox.Item
                 label="Outro:"
+                labelStyle={{color: getColourElement('text')}}
                 status={showOutroInput ? 'checked' : 'unchecked'}
                 onPress={handleOutroCheckboxPress}
-                color='#4169E1'
+                color={getColourElement('button')}
             />
             {showOutroInput && (
                 <InputTexto
-                    style={styles.inputOutro}
+                    style={[styles.inputOutro, { backgroundColor: getColourElement('input') }]}
                     placeholder="Descreva as Condições"
                     value={casoAtual.otherConditions}
                     onChangeText={(text) => atualizarDadosCaso({ otherConditions: text })}
@@ -195,11 +199,12 @@ export function FormIndentificacao(){
 
             <Checkbox.Item
                 label="Uso de sedação e bloqueador neuromuscular"
+                labelStyle={{color: getColourElement('text')}}
                 status={casoAtual.sedationBlocker ? 'checked' : 'unchecked'}
                 onPress={() => {
                     atualizarDadosCaso({ sedationBlocker: !casoAtual.sedationBlocker });
                 }}
-                color='#4169E1'
+                color={getColourElement('button')}
             />
 
             <EditNameDialog
@@ -256,20 +261,14 @@ const styles = StyleSheet.create({
     input: {
         marginBottom: 25,
         width: "80%",
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
     },
     inputOutro: {
         marginLeft: 16,
         marginRight: 16,
         marginBottom: 10,
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
     },
     inputData: {
         marginBottom: 25,
         width: "80%",
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
     }
 });

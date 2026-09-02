@@ -10,7 +10,7 @@ export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
     const [token, setToken] = useState(null);
-    const [isLoading, setIsLoading] = useState(true);
+    const [isLoadingAuth, setIsLoadingAuth] = useState(true);
 
     const setAuthHeader = (token) => {
         if (token) {
@@ -64,7 +64,7 @@ export const AuthProvider = ({ children }) => {
         } catch (e) {
             console.log(`Erro ao verificar token: ${e}`);
         } finally {
-            setIsLoading(false);
+            setIsLoadingAuth(false);
         }
     };
 
@@ -73,7 +73,7 @@ export const AuthProvider = ({ children }) => {
     }, []);
 
     return (
-        <AuthContext.Provider value={{ token, isLoading, setAuthHeader, login, logout, isLoggedIn }}>
+        <AuthContext.Provider value={{ token, isLoadingAuth, setAuthHeader, login, logout, isLoggedIn }}>
             {children}
         </AuthContext.Provider>
     );

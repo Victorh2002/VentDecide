@@ -1,8 +1,9 @@
-import React, { useState, useContext, useEffect } from 'react';
+import { useState, useContext, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { Checkbox, IconButton } from 'react-native-paper';
 import InputTexto from '../inputTexto'
 import { CasoContext } from '../../contexts/CasoContext';
+import { ThemeContext } from '../../contexts/ThemeContext';
 
 const MOTIVOS_INTUBACAO = [
     { key: 'Insuficiência respiratória hipoxêmica', label: 'Insuficiência respiratória hipoxêmica' },
@@ -41,6 +42,7 @@ const INFO_MOTIVOS = {
 
 export function FormMotivosIntubacao(){
     const { casoAtual, atualizarDadosCaso } = useContext(CasoContext);
+    const { getColourElement } = useContext(ThemeContext);
 
     const [showOutroInput, setShowOutroInput] = useState(false);
     const [auxOutro, setAuxOutro] = useState('');
@@ -90,7 +92,7 @@ export function FormMotivosIntubacao(){
 
     return (
         <View style={styles.formContainer}>
-            <Text style={styles.title}>Identificação do Caso</Text>
+            <Text style={[styles.title, { color: getColourElement('text') }]}>Identificação do Caso</Text>
             {MOTIVOS_INTUBACAO.map((item) => (
                 <TouchableOpacity
                     key={item.key}
@@ -98,7 +100,7 @@ export function FormMotivosIntubacao(){
                     onPress={() => handleCheckboxChange(item.key)}
                     activeOpacity={1}
                 >
-                    <Checkbox.Android
+                    <Checkbox.Item
                         status={
                             casoAtual.intubationReasons.includes(item.key)
                                 ? 'checked'
@@ -107,9 +109,10 @@ export function FormMotivosIntubacao(){
                         onPress={() => handleCheckboxChange(item.key)}
                         color='#4169E1'
                     />
-                    <Text style={styles.label}>{item.label}</Text>
+                    <Text style={[styles.label, { color: getColourElement('text') }]}>{item.label}</Text>
                     <IconButton
                         icon="information-outline"
+                        iconColor={getColourElement('text')}
                         size={30}
                         onPress={() => showInfo(item.key)}
                     />
@@ -121,17 +124,17 @@ export function FormMotivosIntubacao(){
                 onPress={handleOutroCheckboxPress}
                 activeOpacity={1}
             >
-                <Checkbox.Android
+                <Checkbox.Item
                     status={showOutroInput ? 'checked' : 'unchecked'}
                     onPress={handleOutroCheckboxPress}
                     color='#4169E1'
                 />
-                <Text style={styles.label}>Outro:</Text>
+                <Text style={[styles.label, { color: getColourElement('text') }]}>Outro:</Text>
             </TouchableOpacity>
 
             {showOutroInput && (
                 <InputTexto
-                    style={styles.inputOutro}
+                    style={[styles.inputOutro, { backgroundColor: getColourElement('input') }]}
                     placeholder="Descreva o Motivo"
                     value={casoAtual.otherIntubationReason}
                     onChangeText={(text) => atualizarDadosCaso({ otherIntubationReason: text })}

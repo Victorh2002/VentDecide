@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import InputTexto from '../inputTexto'
 import DropdownComponent from '../dropdown';
 import { CasoContext } from '../../contexts/CasoContext';
+import { ThemeContext } from '../../contexts/ThemeContext';
 import { calculosService } from '../../utils/calculosService';
 import SuggestionBox from '../suggestionBox'; 
 
@@ -14,6 +15,7 @@ const modoVentilatorio = [
 
 export function FormParametrosVentilador(){
     const { casoAtual, atualizarDadosCaso, handleDecimal } = useContext(CasoContext);
+    const { getColourElement } = useContext(ThemeContext);
     const [suggestionText, setSuggestionText] = useState('');
 
     useEffect(() => {
@@ -54,7 +56,7 @@ export function FormParametrosVentilador(){
 
     return (
         <View style={styles.formContainer}>
-            <Text style={styles.title}>Parâmetros Ventilatórios</Text>
+            <Text style={[styles.title, { color: getColourElement('text') }]}>Parâmetros Ventilatórios</Text>
             <SuggestionBox 
                 title="Sugestões de Parâmetros Iniciais:"
                 content={suggestionText}
@@ -70,21 +72,21 @@ export function FormParametrosVentilador(){
                     <InputTexto
                         label="Volume Corrente (VT)"
                         placeholder="Digite o VT"
-                        style={styles.input}
+                        style={[styles.input, { backgroundColor: getColourElement('input') }]}
                         value={String(casoAtual.vt_vcv || '')}
                         onChangeText={(value) => atualizarDadosCaso({ vt_vcv: value })}
                     />
                     <InputTexto
                         label="Fluxo (L/min)"
                         placeholder="Digite o Fluxo"
-                        style={styles.input}
+                        style={[styles.input, { backgroundColor: getColourElement('input') }]}
                         value={String(casoAtual.flow_vcv || '')}
                         onChangeText={(value) => atualizarDadosCaso({ flow_vcv: value })}
                     />
                     <InputTexto
                         label="Tempo Inspiratório (Ti)"
                         placeholder="Digite o Ti"
-                        style={styles.input}
+                        style={[styles.input, { backgroundColor: getColourElement('input') }]}
                         value={String(casoAtual.ti_vcv || '').replace(".", ",")}
                         onChangeText={(value) => atualizarDadosCaso({ ti_vcv: handleDecimal(value) })}
                     />
@@ -96,14 +98,14 @@ export function FormParametrosVentilador(){
                     <InputTexto
                         label="Pressão Inspiratória (PIP)"
                         placeholder="Digite a PIP"
-                        style={styles.input}
+                        style={[styles.input, { backgroundColor: getColourElement('input') }]}
                         value={String(casoAtual.pip_pcv || '')}
                         onChangeText={(value) => atualizarDadosCaso({ pip_pcv: value })}
                     />
                     <InputTexto
                         label="Tempo Inspiratório (Ti)"
                         placeholder="Digite o Ti"
-                        style={styles.input}
+                        style={[styles.input, { backgroundColor: getColourElement('input') }]}
                         value={String(casoAtual.ti_pcv || '').replace(".", ",")}
                         onChangeText={(value) => atualizarDadosCaso({ ti_pcv: handleDecimal(value) })}
                     />
@@ -115,21 +117,21 @@ export function FormParametrosVentilador(){
                     <InputTexto
                         label="Pressão de Suporte (PS)"
                         placeholder="Digite a PS"
-                        style={styles.input}
+                        style={[styles.input, { backgroundColor: getColourElement('input') }]}
                         value={String(casoAtual.ps_psv || '')}
                         onChangeText={(value) => atualizarDadosCaso({ ps_psv: value })}
                     />
                     <InputTexto
                         label="PEEP (cmH₂O)"
                         placeholder="Digite a PEEP"
-                        style={styles.input}
+                        style={[styles.input, { backgroundColor: getColourElement('input') }]}
                         value={String(casoAtual.peep_psv || '')}
                         onChangeText={(value) => atualizarDadosCaso({ peep_psv: value })}
                     />
                     <InputTexto
                         label="Tempo Inspiratório (Ti)"
                         placeholder="Digite o Ti"
-                        style={styles.input}
+                        style={[styles.input, { backgroundColor: getColourElement('input') }]}
                         value={String(casoAtual.ti_vcv || '')}
                         onChangeText={(value) => atualizarDadosCaso({ ti_vcv: value })}
                     />
@@ -138,28 +140,28 @@ export function FormParametrosVentilador(){
             <InputTexto
                 label="Frequência Respiratória (RR)"
                 placeholder="Digite a RR"
-                style={styles.input}
+                style={[styles.input, { backgroundColor: getColourElement('input') }]}
                 value={String(casoAtual.rr || '')}
                 onChangeText={(value) => atualizarDadosCaso({ rr: value })}
             />
             <InputTexto
                 label="PEEP (cmH₂O)"
                 placeholder="Digite a PEEP"
-                style={styles.input}
+                style={[styles.input, { backgroundColor: getColourElement('input') }]}
                 value={String(casoAtual.peep || '')}
                 onChangeText={(value) => atualizarDadosCaso({ peep: value })}
             />
             <InputTexto
                 label="FiO₂ (%)"
                 placeholder="Digite o FiO₂"
-                style={styles.input}
+                style={[styles.input, { backgroundColor: getColourElement('input') }]}
                 value={String(casoAtual.fio2_ventilation || '')}
                 onChangeText={(value) => atualizarDadosCaso({ fio2_ventilation: value })}
             />
             <InputTexto
                 label="Trigger"
                 placeholder="Digite o Trigger"
-                style={styles.input}
+                style={[styles.input, { backgroundColor: getColourElement('input') }]}
                 value={String(casoAtual.trigger || '')}
                 onChangeText={(value) => atualizarDadosCaso({ trigger: value })}
             />

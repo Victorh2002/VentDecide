@@ -1,13 +1,15 @@
-import React, { useContext, useState, useEffect } from 'react';
+import { useContext, useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Alert } from 'react-native';
 import InputTexto from '../inputTexto'
 import Botao from '../botao';
 import { CasoContext } from '../../contexts/CasoContext';
+import { ThemeContext } from '../../contexts/ThemeContext';
 import { calculosService } from '../../utils/calculosService';
 import { validateStep } from '../../utils/validationService';
 
 export function FormAnionGap({setShowProximoBotao, scrollToEnd}){
     const { casoAtual, atualizarDadosCaso, handleDecimal } = useContext(CasoContext);
+    const { getColourElement } = useContext(ThemeContext);
 
     const [resultados, setResultados] = useState({
         anionGap: casoAtual.anionGap,
@@ -52,8 +54,8 @@ export function FormAnionGap({setShowProximoBotao, scrollToEnd}){
 
     return (
         <View style={styles.formContainer}>
-            <Text style={styles.title}>Gap Aniônico</Text>
-            <Text style={styles.text}>
+            <Text style={[styles.title, { color: getColourElement('text') }]}>Gap Aniônico</Text>
+            <Text style={[styles.text, { color: getColourElement('text') }]}>
                 Como o resultado da Relação Ácido-Base foi de Acidose Metabólica informe as informações abaixo.
             </Text>
             
@@ -61,39 +63,39 @@ export function FormAnionGap({setShowProximoBotao, scrollToEnd}){
                 <InputTexto
                     label="Sódio (Na⁺) (mEq/L)"
                     placeholder="135 - 145"
-                    style={styles.input}
+                    style={[styles.input, { backgroundColor: getColourElement('input') }]}
                     value={String(casoAtual.na || '')}
                     onChangeText={(value) => atualizarDadosCaso({ na: value })}
                 />
                 <InputTexto
                     label="Cloro (Cl⁻) (mEq/L)"
                     placeholder="95 - 105"
-                    style={styles.input}
+                    style={[styles.input, { backgroundColor: getColourElement('input') }]}
                     value={String(casoAtual.cl || '')}
                     onChangeText={(value) => atualizarDadosCaso({ cl: value })}
                 />
                 <InputTexto
                     label="Albumina (g/dL)"
                     placeholder="3.5 - 5.5"
-                    style={styles.input}
+                    style={[styles.input, { backgroundColor: getColourElement('input') }]}
                     value={String(casoAtual.albumin || '').replace(".", ",")}
                     onChangeText={(value) => atualizarDadosCaso({ albumin: handleDecimal(value) })}
                 />
             </View>
 
-            <Botao style={styles.botao} textoBotao="Calcular" corBotao="#4169E1" onPress={handleCalcular}/>
+            <Botao style={styles.botao} textoBotao="Calcular" corBotao={getColourElement('button')} onPress={handleCalcular}/>
 
             {resultados.anionGap !== null && resultados.anionGapCorrected === null && 
-                <View style={styles.resultsContainer}>
-                    <Text style={styles.resultTitle}>Resultados:</Text>
-                    <Text style={styles.textDados}>Gap Aniônico: {resultados.anionGap ? resultados.anionGap.toFixed(2) : 'N/A'}</Text>
+                <View style={[styles.resultsContainer, { backgroundColor: getColourElement('reusultBoxBackground'), borderColor: getColourElement('reusultBoxBorder')}]}>
+                    <Text style={[styles.resultTitle, { color: getColourElement('text') }]}>Resultados:</Text>
+                    <Text style={[styles.textDados, { color: getColourElement('text') }]}>Gap Aniônico: {resultados.anionGap ? resultados.anionGap.toFixed(2) : 'N/A'}</Text>
                 </View>
             }
             {resultados.anionGap !== null && resultados.anionGapCorrected !== null && 
-                <View style={styles.resultsContainer}>
-                    <Text style={styles.resultTitle}>Resultados:</Text>
-                    <Text style={styles.textDados}>Gap Aniônico: {resultados.anionGap ? resultados.anionGap.toFixed(2) : 'N/A'}</Text>
-                    <Text style={styles.textDados}>Gap Aniônico Corrigido: {resultados.anionGapCorrected ? resultados.anionGapCorrected.toFixed(2) : 'N/A'}</Text>
+                <View style={[styles.resultsContainer, { backgroundColor: getColourElement('reusultBoxBackground'), borderColor: getColourElement('reusultBoxBorder')}]}>
+                    <Text style={[styles.resultTitle, { color: getColourElement('text') }]}>Resultados:</Text>
+                    <Text style={[styles.textDados, { color: getColourElement('text') }]}>Gap Aniônico: {resultados.anionGap ? resultados.anionGap.toFixed(2) : 'N/A'}</Text>
+                    <Text style={[styles.textDados, { color: getColourElement('text') }]}>Gap Aniônico Corrigido: {resultados.anionGapCorrected ? resultados.anionGapCorrected.toFixed(2) : 'N/A'}</Text>
                 </View>
             }
         </View>
@@ -128,17 +130,13 @@ const styles = StyleSheet.create({
     input: {
         marginBottom: 25,
         width: "80%",
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
     },
     resultsContainer: { 
         marginTop: 20, 
         padding: 15, 
-        backgroundColor: '#FFFFFF', 
         borderRadius: 8 ,
         marginBottom: 31,
         borderWidth: 1,
-        borderColor: '#e2e8f0',
     },
     resultTitle: { 
         fontWeight: 'bold',

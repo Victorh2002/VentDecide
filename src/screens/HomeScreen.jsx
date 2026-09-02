@@ -1,18 +1,21 @@
-import React, { useContext, useState } from 'react';
+import { useContext, useState } from 'react';
 import { StyleSheet, View, Image, Alert } from 'react-native';
 import Botao from "../components/botao";
 import InputTexto from '../components/inputTexto'
 import InputSenha from '../components/inputSenha';
 import { AuthContext } from '../contexts/AuthContext';
+import { ThemeContext } from '../contexts/ThemeContext';
 import { authService } from '../services/authService';
+
 import EmailForgotPassword from '../components/emailForgotPassoword';
 
-export function HomeScreen({navigation}) {
+export const HomeScreen = ({navigation}) => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [isDialogVisible, setIsDialogVisible] = useState(false);
 
     const { login } = useContext(AuthContext); 
+    const { getColourElement } = useContext(ThemeContext);
 
     const handleEntrarCadastro = () => {
         navigation.navigate("Cadastro");
@@ -42,16 +45,16 @@ export function HomeScreen({navigation}) {
     };
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { backgroundColor: getColourElement('background') }]}>
             <Image style={styles.imagem} source={require('../assets/logoventdecide.png')}></Image>
-            <InputTexto label="Email" placeholder="Digite o Email" style={styles.input} value={email} onChangeText={setEmail}/>
-            <InputSenha label="Senha" placeholder="Digite a Senha" style={styles.inputSenha} value={password} onChangeText={setPassword}/>
+            <InputTexto label="Email" placeholder="Digite o Email" style={[styles.input, { backgroundColor: getColourElement('input') }]} value={email} onChangeText={setEmail}/>
+            <InputSenha label="Senha" placeholder="Digite a Senha" style={[styles.inputSenha, { backgroundColor: getColourElement('input') }]} value={password} onChangeText={setPassword}/>
             <View style={styles.containerButton}>
-                <Botao style={styles.botaoMetade} textoBotao="Entrar" corBotao="#767676" onPress={handleLogin} />
-                <Botao style={styles.botaoMetade} textoBotao="Cadastro" corBotao="#4169E1" onPress={handleEntrarCadastro} />
+                <Botao style={styles.botaoMetade} textoBotao="Entrar" corBotao={getColourElement('cadastroButton')} onPress={handleLogin} />
+                <Botao style={styles.botaoMetade} textoBotao="Cadastro" corBotao={getColourElement('button')} onPress={handleEntrarCadastro} />
             </View>
-            <Botao style={styles.botaoLargo} textoBotao="Esqueci a Senha" corBotao="#F0F4F8" corTexto="#1E1E1E" labelStyle={styles.labelBotaoTransparente} onPress={() => setIsDialogVisible(true)} />
-            <Botao style={styles.botaoLargo} textoBotao="Sobre o App" corBotao="#F0F4F8" corTexto="#4169E1" labelStyle={styles.labelBotaoTransparente} onPress={() => navigation.navigate("Sobre")} />
+            <Botao style={styles.botaoLargo} textoBotao="Esqueci a Senha" corBotao={getColourElement('background')} corTexto={getColourElement('esqueciSenhaButton')} labelStyle={styles.labelBotaoTransparente} onPress={() => setIsDialogVisible(true)} />
+            <Botao style={styles.botaoLargo} textoBotao="Sobre o App" corBotao={getColourElement('background')} corTexto={getColourElement('button')} labelStyle={styles.labelBotaoTransparente} onPress={() => navigation.navigate("Sobre")} />
             <EmailForgotPassword
                 visible={isDialogVisible}
                 onDismiss={() => setIsDialogVisible(false)}
@@ -60,25 +63,20 @@ export function HomeScreen({navigation}) {
             />
         </View>
     );
-}
+};
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
         alignItems: 'center',
-        backgroundColor: '#F0F4F8'
     },
     input: {
         marginBottom: 24,
         width: "70%",
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
     },
     inputSenha: {
         marginBottom: 31,
         width: "70%",
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
     },
     imagem: {
         width: 200,
@@ -97,7 +95,7 @@ const styles = StyleSheet.create({
         borderRadius: 8,
     },
     botaoLargo: {
-        width: '80%',
+        width: 'fit_content',
         marginBottom: 20
     },
     labelBotaoTransparente: {
