@@ -181,11 +181,13 @@ export function CasoEstudoScreen({ navigation }) {
             be: "Excesso de Base (BE)",
             sao2: "SaO₂ (%)",
             fio2_gasometry: "FiO₂ da Gasometria (%)",
+            ppico: "Ppico (cmH₂O)",
+            pplato: "Pplato (cmH₂O)",
             pao2Fio2Ratio: "Relação PaO₂/FiO₂",
             acidBaseStatus: "Interpretação Ácido-Base",
+            albumin: "Albumina",
             na: "Sódio (Na⁺)",
             cl: "Cloro (Cl⁻)",
-            albumin: "Albumina",
             anionGap: "Gap Aniônico",
             anionGapCorrected: "Gap Aniônico Corrigido",
             ventilationMode: "Modo Ventilatório",
@@ -202,7 +204,7 @@ export function CasoEstudoScreen({ navigation }) {
             trigger: "Disparo (Trigger)"
         };
         
-        let html = "";
+        let html = `<h2>Identificação</h2>`;
 
         let index = 0;
 
@@ -226,7 +228,6 @@ export function CasoEstudoScreen({ navigation }) {
                     let elements = "";
 
                     for (const element of casoAtual[key]) {
-                        console.log(element);
                         if (elements === "") {
                             elements = element;
                         } else {
@@ -235,17 +236,38 @@ export function CasoEstudoScreen({ navigation }) {
                     }
 
                     html += `<p>${dicionarioCampos[key]}: ${elements}</p>`
+                    if (key === 'intubationReasons' && (casoAtual['otherIntubationReason'] !== null && casoAtual['otherIntubationReason'] !== "" && casoAtual['otherIntubationReason'].length !== 0)) {
+                        html += `<p>${dicionarioCampos['otherIntubationReason']}: ${casoAtual['otherIntubationReason']}</p>`;
+                        html += `<hr>`;
+                        html += `<h2>Gasometria Arterial</h2>`;
+                    } else if (key !== 'previousConditions') {
+                        html += `<hr>`;
+                        html += `<h2>Gasometria Arterial</h2>`;
+                    }
                 } else if (key === 'sedationBlocker') {
                     {casoAtual[key] ? html += `<p>${dicionarioCampos[key]}: Sim</p>`: html += `<p>${dicionarioCampos[key]}: Não</p>`}
-                } else {
+                    html += `<hr>`;
+                    html += `<h2>Motivos da Intubação</h2>`;
+                } else if (key === 'acidBaseStatus' || key === 'anionGap') {
+                    html += `<p>${dicionarioCampos[key]}: ${casoAtual[key]}</p>`;
+                    if (key === 'anionGap' && (casoAtual['anionGapCorrected'] !== null && casoAtual['anionGapCorrected'] !== "" && casoAtual['anionGapCorrected'].length !== 0)) {
+                        html += `<p>${dicionarioCampos[key]}: ${casoAtual[key]}</p>`;
+                        html += `<hr>`;
+                        html += `<h2>Parâmetros de Ventilação</h2>`;
+                    } else if (key === 'anionGap') {
+                        html += `<hr>`;
+                        html += `<h2>Parâmetros de Ventilação</h2>`;
+                    } else {
+                        html += `<hr>`;
+                        html += `<h2>Gap Aniônico</h2>`;
+                    }
+                } else if (key && key !== 'otherIntubationReason' && key !== 'anionGapCorrected') {
                     html += `<p>${dicionarioCampos[key]}: ${casoAtual[key]}</p>`
                 }   
             }
 
             index++;
         }
-
-        console.log(keyCasoAtual);
 
         let options = {
             html: ` <html>
@@ -256,6 +278,10 @@ export function CasoEstudoScreen({ navigation }) {
                                 }
                                 h1 {
                                     font-size: 30px;
+                                }
+                                hr {
+                                    border: none;
+                                    border-top: 1px solid #000000;
                                 }
                                 .logoContainer {
                                     display: flex;
@@ -283,7 +309,6 @@ export function CasoEstudoScreen({ navigation }) {
         let results = await generatePDF(options);
         const source = {uri:`file://${results.filePath}`};
         setPdfPath(source);
-        console.log(results);
     }
 
     const handleCompartilharPDF = async () => {
@@ -350,9 +375,6 @@ export function CasoEstudoScreen({ navigation }) {
                     <Pdf
                         source={pdfPath}
                         style={styles.pdf}
-                        onLoadComplete={(numberOfPages, filePath) => {
-                            console.log(`Número de páginas: ${numberOfPages}`);
-                        }}
                         onError={(error) => {
                             console.log("Erro no leitor de PDF:", error);
                         }}

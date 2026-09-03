@@ -92,7 +92,7 @@ export function FormMotivosIntubacao(){
 
     return (
         <View style={styles.formContainer}>
-            <Text style={[styles.title, { color: getColourElement('text') }]}>Identificação do Caso</Text>
+            <Text style={[styles.title, { color: getColourElement('text') }]}>Motivos da Intubação</Text>
             {MOTIVOS_INTUBACAO.map((item) => (
                 <TouchableOpacity
                     key={item.key}
