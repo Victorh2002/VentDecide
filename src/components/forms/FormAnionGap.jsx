@@ -83,7 +83,7 @@ export function FormAnionGap({setShowProximoBotao, scrollToEnd}){
                 />
             </View>
 
-            <Botao style={styles.botao} textoBotao="Calcular" corBotao={getColourElement('button')} onPress={handleCalcular}/>
+            <Botao style={styles.botao} textoBotao="Calcular" corTexto={"#FFFFFF"} corBotao={getColourElement('button')} onPress={handleCalcular}/>
 
             {resultados.anionGap !== null && resultados.anionGapCorrected === null && 
                 <View style={[styles.resultsContainer, { backgroundColor: getColourElement('reusultBoxBackground'), borderColor: getColourElement('reusultBoxBorder')}]}>

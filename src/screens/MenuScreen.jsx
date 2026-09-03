@@ -81,7 +81,7 @@ export function MenuScreen({ navigation }) {
                 contentContainerStyle={styles.container}
                 keyboardShouldPersistTaps="handled"
             >
-                <Botao style={styles.botaoTop} textoBotao="Novo Caso de Estudo" corBotao={getColourElement('button')} onPress={handleNovoCaso}/>
+                <Botao style={styles.botaoTop} textoBotao="Novo Caso de Estudo" corTexto={"#FFFFFF"} corBotao={getColourElement('button')} onPress={handleNovoCaso}/>
                 <View style={[styles.separator, {backgroundColor: getColourElement('separator')}]} />
                 {!isLoadingAuth && !isLoadingTheme && isLoadingCasos ? 
                     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -91,7 +91,7 @@ export function MenuScreen({ navigation }) {
                     casos.map((caso, index) => {
                         return (
                         <View key={index} style={styles.containerCaso}>
-                            <Botao style={styles.botaoBottom} textoBotao={caso.caseName} corBotao={getColourElement('button')} onPress={() => handleCarregarCaso(caso)}/>
+                            <Botao style={styles.botaoBottom} textoBotao={caso.caseName} corTexto={"#FFFFFF"} corBotao={getColourElement('button')} onPress={() => handleCarregarCaso(caso)}/>
                             <IconButton icon="trash-can-outline" iconColor={getColourElement('text')} size={30} style={styles.icon} onPress={() => handleDeletar(caso.id)}/>
                         </View>); 
                     })

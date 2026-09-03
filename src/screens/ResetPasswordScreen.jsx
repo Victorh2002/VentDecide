@@ -58,7 +58,7 @@ export function ResetPasswordScreen({ route }) {
             <Text style={[styles.title, { color: getColourElement('text') }]}>Redefinir Senha</Text>
             <InputSenha label="Senha" placeholder="Digite a Senha" style={[styles.input, { backgroundColor: getColourElement('input') }]} value={password} onChangeText={setPassword}/>
             <InputSenha label="Confirmar Senha" placeholder="Digite novamente a Senha" style={[styles.input, { backgroundColor: getColourElement('input') }]} value={confirmPassword} onChangeText={setConfirmPassword}/>
-            <Botao style={styles.botao} textoBotao="Alterar Senha" corBotao={getColourElement('button')} onPress={handleResetPassoword}/>
+            <Botao style={styles.botao} textoBotao="Alterar Senha" corTexto={"#FFFFFF"} corBotao={getColourElement('button')} onPress={handleResetPassoword}/>
         </View>
     );
 }

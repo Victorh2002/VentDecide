@@ -50,8 +50,8 @@ export const HomeScreen = ({navigation}) => {
             <InputTexto label="Email" placeholder="Digite o Email" style={[styles.input, { backgroundColor: getColourElement('input') }]} value={email} onChangeText={setEmail}/>
             <InputSenha label="Senha" placeholder="Digite a Senha" style={[styles.inputSenha, { backgroundColor: getColourElement('input') }]} value={password} onChangeText={setPassword}/>
             <View style={styles.containerButton}>
-                <Botao style={styles.botaoMetade} textoBotao="Entrar" corBotao={getColourElement('cadastroButton')} onPress={handleLogin} />
-                <Botao style={styles.botaoMetade} textoBotao="Cadastro" corBotao={getColourElement('button')} onPress={handleEntrarCadastro} />
+                <Botao style={styles.botaoMetade} textoBotao="Entrar" corTexto={"#FFFFFF"} corBotao={getColourElement('cadastroButton')} onPress={handleLogin} />
+                <Botao style={styles.botaoMetade} textoBotao="Cadastro" corTexto={"#FFFFFF"} corBotao={getColourElement('button')} onPress={handleEntrarCadastro} />
             </View>
             <Botao style={styles.botaoLargo} textoBotao="Esqueci a Senha" corBotao={getColourElement('background')} corTexto={getColourElement('esqueciSenhaButton')} labelStyle={styles.labelBotaoTransparente} onPress={() => setIsDialogVisible(true)} />
             <Botao style={styles.botaoLargo} textoBotao="Sobre o App" corBotao={getColourElement('background')} corTexto={getColourElement('button')} labelStyle={styles.labelBotaoTransparente} onPress={() => navigation.navigate("Sobre")} />

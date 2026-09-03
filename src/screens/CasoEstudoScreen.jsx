@@ -383,7 +383,8 @@ export function CasoEstudoScreen({ navigation }) {
                     <View style={[styles.containerBotaoFixo, { backgroundColor: getColourElement('background')}]}>
                         <Botao 
                             style={styles.botaoCompartilhar} 
-                            textoBotao="Compartilhar" 
+                            textoBotao="Compartilhar"
+                            corTexto={"#FFFFFF"} 
                             corBotao={getColourElement('button')} 
                             onPress={handleCompartilharPDF}
                         />
@@ -398,13 +399,13 @@ export function CasoEstudoScreen({ navigation }) {
                     >
                         {renderizarPasso()}
                         {showProximoBotao && passo < TOTAL_PASSOS && (
-                            <Botao style={styles.botao} textoBotao="Próximo" corBotao={getColourElement('button')} onPress={proximoPasso}/>
+                            <Botao style={styles.botao} textoBotao="Próximo" corTexto={"#FFFFFF"} corBotao={getColourElement('button')} onPress={proximoPasso}/>
                         )}
 
                         {passo === TOTAL_PASSOS && (
                             <>
-                                <Botao style={styles.botao} textoBotao="Salvar Caso" corBotao={getColourElement('button')} onPress={handleSalvar}/>
-                                <Botao style={styles.botao} textoBotao="Exportar PDF" corBotao={getColourElement('button')} onPress={handleExportarPDF}/>
+                                <Botao style={styles.botao} textoBotao="Salvar Caso" corTexto={"#FFFFFF"} corBotao={getColourElement('button')} onPress={handleSalvar}/>
+                                <Botao style={styles.botao} textoBotao="Exportar PDF" corTexto={"#FFFFFF"} corBotao={getColourElement('button')} onPress={handleExportarPDF}/>
                             </>
                         )}
                     </ScrollView>
@@ -426,7 +427,6 @@ const styles = StyleSheet.create({
     },
     background: {
         flex: 1,
-        backgroundColor: '#F0F4F8'
     },
     formContainer: {
         marginTop: 50, 

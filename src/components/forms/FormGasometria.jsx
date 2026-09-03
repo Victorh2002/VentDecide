@@ -116,7 +116,7 @@ export function FormGasometria({setShowProximoBotao, scrollToEnd}){
                 onChangeText={(value) => atualizarDadosCaso({ pplato: value })}
             />
 
-            <Botao style={styles.botao} textoBotao="Calcular" corBotao={getColourElement('button')} onPress={handleCalcular}/>
+            <Botao style={styles.botao} textoBotao="Calcular" corTexto={"#FFFFFF"} corBotao={getColourElement('button')} onPress={handleCalcular}/>
 
             {resultados.pao2Fio2 !== null && resultados.acidBaseStatus !== '' && 
                 <View style={[styles.resultsContainer, { backgroundColor: getColourElement('reusultBoxBackground'), borderColor: getColourElement('reusultBoxBorder')}]}>

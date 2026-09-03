@@ -110,7 +110,7 @@ export function CadastroScreen({ navigation }) {
                     <InputSenha label="Senha" placeholder="Digite a Senha" style={[styles.input, {backgroundColor: getColourElement('input')}]} value={password} onChangeText={setPassword}/>
                     <InputSenha label="Confirmar Senha" placeholder="Digite novamente a Senha" style={[styles.input, {backgroundColor: getColourElement('input')}]} value={confirmPassword} onChangeText={setConfirmPassword}/>
                     <View style={styles.containerBotao}>
-                        <Botao style={styles.botao} textoBotao="Cadastrar-se" corBotao="#4169E1" onPress={handleCadastro}/>
+                        <Botao style={styles.botao} textoBotao="Cadastrar-se" corTexto={"#FFFFFF"} corBotao={getColourElement('button')} onPress={handleCadastro}/>
                     </View>
                 </View>
             </ScrollView>
