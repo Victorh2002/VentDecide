@@ -1,4 +1,4 @@
-import React, { createContext, useState } from 'react';
+import { createContext, useState } from 'react';
 import { Alert } from 'react-native';
 import { casoService } from '../services/casoService';
 import { checkNetworkConnectivity } from '../utils/networkStatus';

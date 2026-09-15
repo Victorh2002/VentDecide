@@ -6,7 +6,7 @@ import { authService } from '../services/authService'
 import { useNavigation } from '@react-navigation/native';
 import { ThemeContext } from '../contexts/ThemeContext';
 
-export function ResetPasswordScreen({ route }) {
+export const ResetPasswordScreen = ({ route }) => {
     const { token } = route.params;
 
     const navigation = useNavigation(); 

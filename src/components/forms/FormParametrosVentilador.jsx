@@ -201,7 +201,5 @@ const styles = StyleSheet.create({
     input: {
         marginBottom: 25,
         width: "80%",
-        backgroundColor: "#D9D9D9",
-        color: "#1E1E1E",
     }
 });

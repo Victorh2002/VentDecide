@@ -11,7 +11,7 @@ import { AuthContext } from '../contexts/AuthContext';
 import { CasoContext } from '../contexts/CasoContext';
 import { ThemeContext } from '../contexts/ThemeContext';
 
-export function MenuScreen({ navigation }) {
+export const MenuScreen = ({ navigation }) => {
     const windowDimensions = Dimensions.get('window');
     const screenDimensions = Dimensions.get('screen');
 
