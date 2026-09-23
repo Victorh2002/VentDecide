@@ -4,19 +4,23 @@ import Botao from '../components/Botao';
 import InputTexto from '../components/InputTexto';
 import logo from '../assets/logoventdecide.png'
 import { DarkThemeContext } from '../contexts/DarkThemeContext';
-import { red } from '@mui/material/colors';
+import { AuthContext } from '../contexts/AuthContext';
+import { useNavigate } from 'react-router';
 
-const HomeScreen = () => {
+export const HomeScreen = () => {
     const [token, setToken] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
     const { getColourElement, changeMode } = useContext(DarkThemeContext);
+    const { login, logout } = useContext(AuthContext);
+
+    const navigate = useNavigate();
 
     const styles = {
         /**@type {import('react').CSSProperties} */
         botao: {
-            borderRadius: 4,
+            borderRadius: 1,
             margin: '0 auto',
             marginTop: 10,
             // '&:hover': {
@@ -55,13 +59,13 @@ const HomeScreen = () => {
             'label': {
                 color: getColourElement('placeholder')              //Classe do label não focado
             },
-            marginTop: 10,
+            marginTop: 15,
             width: '70%'
         },
         /** @type {import('react').CSSProperties} */
         container: {
             display: 'flex',
-            height: '100%',
+            height: '100vh',
             flexDirection: 'column',
             alignItems: 'center',
             backgroundColor: getColourElement('background')
@@ -78,19 +82,20 @@ const HomeScreen = () => {
             marginTop: 20,
             marginBottom: 20
         }       
-    }
+    };
 
-    const login = async () => {
-        try {
-            const response = await axios.post(`https://api.ventdecide.com.br/api/user/login`, { email, password });
-            
-            const newToken = response.data.token;
-            setToken(newToken);
-            localStorage.setItem('userToken', newToken);
-        } catch (error) {
-            throw error;
+    const handleLogin = async () => {
+        const response = await login(email.trim(), password);
+        if (response) {
+            navigate("/menu", { replace: true });
+        } else {
+            alert("Credenciais inválidas. Tente novamente.");
         }
-    }
+    };
+
+    const handleCadastro = () => {
+        navigate("/cadastro");
+    };
 
     const casos = async () => {
         try {
@@ -107,21 +112,19 @@ const HomeScreen = () => {
             <img src={logo} style={styles.imagemLogo}/>
             <InputTexto id='email' variant='outlined' label='Email' value={email} style={styles.inputTexto} placeholder="Digite o Email" onChange={e => setEmail(e.target.value)}/>
             <br></br>
-            <InputTexto id='password' variant='outlined' label='Password' value={password} style={styles.inputTexto} placeholder="Digite a Senha" onChange={e => setPassword(e.target.value)}/>
+            <InputTexto id='password' type={"password"} variant='outlined' label='Password' value={password} style={styles.inputTexto} placeholder="Digite a Senha" onChange={e => setPassword(e.target.value)}/>
             <br></br>
             <div style={styles.containerBotoes}>
-                <Botao variant="contained" style={[styles.botao, {backgroundColor: getColourElement('button')}]} onClick={() => console.log(styles)}>
-                    Login
+                <Botao variant="contained" style={[styles.botao, {backgroundColor: getColourElement('loginButton')}]} onClick={() => handleLogin()}>
+                    Entrar
                 </Botao>
-                <Botao variant="contained" style={[styles.botao, {backgroundColor: getColourElement('cadastroButton')}]} onClick={() => console.log(styles)}>
+                <Botao variant="contained" style={[styles.botao, {backgroundColor: getColourElement('button')}]} onClick={() => handleCadastro()}>
                     Cadastro
                 </Botao>
             </div>
-            <Botao variant="contained" style={[styles.botao, {backgroundColor: getColourElement('background'), color: getColourElement('text'), boxShadow: 'none', textDecoration: 'underline'}]} onClick={() => changeMode()}>
-                Debug: DarkMode
+            <Botao variant="contained" style={[styles.botao, {backgroundColor: getColourElement('background'), color: getColourElement('text'), boxShadow: 'none', textDecoration: 'underline'}]} onClick={() => logout()}>
+                Debug: Logout
             </Botao>
         </div>
     )
 };
-
-export default HomeScreen;

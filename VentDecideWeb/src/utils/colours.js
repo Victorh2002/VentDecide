@@ -13,7 +13,7 @@ export const coloursLightMode = {
     iconButton: '#F5F5F5',
     iconButtonBackground: '#2C2C2C',
     button: '#4169E1',
-    cadastroButton: '#767676',
+    loginButton: '#767676',
     esqueciSenhaButton: '#1E1E1E',
     ripple: '#4169E1',
 }
@@ -33,7 +33,7 @@ export const coloursDarkMode = {
     iconButton: '#F5F5F5', 
     iconButtonBackground: '#333333', 
     button: '#4169E1', 
-    cadastroButton: '#4A4A4A', 
+    loginButton: '#4A4A4A', 
     esqueciSenhaButton: '#E4E6EB', 
     ripple: '#4169E1', 
 }
