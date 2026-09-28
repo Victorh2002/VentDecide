@@ -47,8 +47,13 @@ const router = createBrowserRouter([
     },
     {
         path: "/caso/:passo",
-        loader: ({params}) => {
-            return params;
+        loader: async ({params}) => {
+            try {
+                await authService.verify();
+                return params;
+            } catch (error) {
+                throw redirect('/');
+            }
         },
         element: <CasoRender />,
     },
