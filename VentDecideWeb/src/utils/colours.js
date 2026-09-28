@@ -8,7 +8,7 @@ export const coloursLightMode = {
     text: '#000000',
     icon: '#000000',
     reusultBoxBackground: '#FFFFFF',
-    reusultBoxBorder: '#E2E8F0',
+    reusultBoxBorder: '#333333',
     outlineInput: '#4169E1', 
     iconButton: '#F5F5F5',
     iconButtonBackground: '#2C2C2C',

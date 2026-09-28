@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router';
 import Botao from './Botao';
 import { DarkThemeContext } from '../contexts/DarkThemeContext';
 
-export const BotaoVoltar = ({styles, stylesBotao}) => {
+export const BotaoVoltar = ({styles, stylesBotao, alternativo}) => {
     const { getColourElement } = useContext(DarkThemeContext);
 
     const [visible, setVisible] = useState(false);
@@ -34,7 +34,7 @@ export const BotaoVoltar = ({styles, stylesBotao}) => {
 
     return (
         <>
-            <Botao onClick={handleVisibleDialog} style={stylesBotao}>
+            <Botao onClick={alternativo ? () => navigate(-1) : handleVisibleDialog} style={stylesBotao}>
                 <NavigateBeforeIcon/>
             </Botao>
             <Dialog

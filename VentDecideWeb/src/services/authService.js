@@ -24,6 +24,10 @@ const verify = () => {
     return axios.get(`${API_URL}/verify`);
 };
 
+const verifyToken = (token) => {
+    return axios.post(`${API_URL}/verify-token`, token);
+};
+
 const logout = () => {
     return axios.get(`${API_URL}/logout`);
 };
@@ -35,5 +39,6 @@ export const authService = {
     forgotPassword,
     resetPassword,
     verify,
+    verifyToken,
     logout
 };

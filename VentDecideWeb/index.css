@@ -1,8 +1,10 @@
 html {
     font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+    height: 100%;
+    overflow: auto;
 }
 #root, body {
-    min-height: 100vh;
+    min-height: 100%;
     height: auto;
     margin: inherit;
 }

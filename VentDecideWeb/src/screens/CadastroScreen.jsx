@@ -6,6 +6,7 @@ import BotaoVoltar from '../components/BotaoVoltar';
 import InputTexto from '../components/InputTexto';
 import { authService } from '../services/authService'
 import { DarkThemeContext } from '../contexts/DarkThemeContext';
+import DialogComponent from '../components/DialogComponent';
 
 export const CadastroScreen = ({}) => {
     const { getColourElement } = useContext(DarkThemeContext);
@@ -19,7 +20,24 @@ export const CadastroScreen = ({}) => {
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
 
+    const initialErrorState = {
+        name: null,
+        email: null,
+        role: null,
+        professionalId: null,
+        institution: null,
+        gender: null,
+        password: null,
+        confirmPassword: null,
+    }
+
     const [visible, setVisible] = useState(false);
+    const [errors, setErrors] = useState(initialErrorState);
+    const [dialogText, setDialogText] = useState({
+        title: '',
+        text: '',
+        action: ''
+    });
 
     const windowHeight = window.innerHeight;
     const windowWidth = window.innerWidth;
@@ -30,6 +48,16 @@ export const CadastroScreen = ({}) => {
     });
 
     const navigate = useNavigate();
+
+    const corPlaceholderSelect = (selectState, selectStateName) => {
+        if (selectState === "selecione" && !errors[selectStateName]) {
+            return getColourElement('placeholder');
+        } else if (selectState === "selecione" && errors[selectStateName]) {
+            return '#d32f2f'
+        } else {
+            return getColourElement('inputText');
+        }
+    };
 
     const styles = {
         /**@type {import('react').CSSProperties} */
@@ -51,7 +79,8 @@ export const CadastroScreen = ({}) => {
         },
         /** @type {import('react').CSSProperties} */
         background: {
-            height: '100vh',
+            minHeight: '100vh',
+            height: 'fit-content',
             backgroundColor: getColourElement('background')
         },
         /** @type {import('react').CSSProperties} */
@@ -104,7 +133,7 @@ export const CadastroScreen = ({}) => {
             'label': {
                 color: getColourElement('placeholder')              //Classe do label não focado
             },
-            marginTop: 20,
+            marginTop: 30,
             width: '80%'
         },
         /** @type {import('react').CSSProperties} */
@@ -122,7 +151,7 @@ export const CadastroScreen = ({}) => {
                 /** @type {import('react').CSSProperties} */
                 '& div': {
                     backgroundColor: getColourElement('input'),     //Classe do Conteúdo do Input (no caso com o select é refenrente a um div)
-                    color: role === "selecione" ? getColourElement('placeholder') : getColourElement('inputText')
+                    color: corPlaceholderSelect(role, 'role')
                 },
                 /** @type {import('react').CSSProperties} */
                 '& svg': {
@@ -141,7 +170,7 @@ export const CadastroScreen = ({}) => {
             '.MuiTextField-select': {
                 color: 'red',
             },
-            marginTop: 20,
+            marginTop: 30,
             width: '80%'
         },
         /** @type {import('react').CSSProperties} */
@@ -159,7 +188,7 @@ export const CadastroScreen = ({}) => {
                 /** @type {import('react').CSSProperties} */
                 '& div': {
                     backgroundColor: getColourElement('input'),     //Classe do Conteúdo do Input (no caso com o select é refenrente a um div)
-                    color: gender === "selecione" ? getColourElement('placeholder') : getColourElement('inputText')
+                    color: corPlaceholderSelect(gender, 'gender')
                 },
                 /** @type {import('react').CSSProperties} */
                 '& svg': {
@@ -178,7 +207,7 @@ export const CadastroScreen = ({}) => {
             '.MuiTextField-select': {
                 color: 'red',
             },
-            marginTop: 20,
+            marginTop: 30,
             width: '80%'
         },
         /** @type {import('react').CSSProperties} */
@@ -206,6 +235,13 @@ export const CadastroScreen = ({}) => {
                 height: windowWidth * 0.07,
             },
         },
+        /** @type {import('react').CSSProperties} */
+        dialog: {
+            /** @type {import('react').CSSProperties} */
+            '.MuiPaper-root': {
+                backgroundColor: getColourElement("background")
+            },
+        }
     };
 
     window.addEventListener("resize", () => {
@@ -227,52 +263,98 @@ export const CadastroScreen = ({}) => {
         setVisible(!visible);
     };
 
-    const handleVoltar = () => {
-        handleVisibleDialog();
-        navigate(-1);
+    const handleCadastro = async () => {
+        const dadosCadastro = {
+            name: name.trim(),
+            email: email.trim(),
+            role: role,
+            professionalId: professionalId.trim(),
+            institution: institution.trim(),
+            gender: gender,
+            password: password,
+            confirmPassword: confirmPassword
+        };
+
+        setErrors(initialErrorState);
+
+        let errorsAux = initialErrorState;
+        let temErro = false;
+
+        for (const dado in dadosCadastro) {
+            if (!dadosCadastro[dado]) {
+                errorsAux[dado] = true;
+                temErro = true;
+            } else if (dadosCadastro[dado] === 'selecione' && (dado === 'gender' || dado === 'role')) {
+                errorsAux[dado] = true;
+                temErro = true;
+            }
+        }
+
+        setErrors(errorsAux)
+
+        if (temErro) {
+            handleVisibleDialog();
+            setDialogText({
+                title: 'Erro',
+                text: 'Tem um ou mais campos em branco, preencha todos para fazer o cadastro',
+                action: ''
+            })
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            handleVisibleDialog();
+            setDialogText({
+                title: 'Erro',
+                text: 'Senhas não coincidem, tente novamente',
+                action: ''
+            })
+            return;
+        }
+
+        const dadosCadastroLimpo = {
+            name: dadosCadastro.name,
+            email: dadosCadastro.email,
+            role: dadosCadastro.role,
+            professionalId: dadosCadastro.professionalId,
+            institution: dadosCadastro.institution,
+            gender: dadosCadastro.gender,
+            password: dadosCadastro.password,
+        }
+
+        try {
+            await authService.cadastrar(dadosCadastroLimpo);
+            setDialogText({
+                title: 'Sucesso!',
+                text: 'Cadastro realizado com sucesso. Agora você pode fazer o login.',
+                action: [{
+                    name: 'Ok',
+                    func: () => navigate(-1)
+                }]
+            })
+            handleVisibleDialog();
+        } catch (error) {
+            const errorMessage = error.response?.data?.error || "Não foi possível realizar o cadastro. Tente novamente.";
+            handleVisibleDialog();
+            setDialogText({
+                title: 'Erro no Cadastro',
+                text: errorMessage
+            })
+        }
     };
-
-    // const handleCadastro = async () => {
-    //     if (password !== confirmPassword) {
-    //         Alert.alert("Erro", "As senhas não coincidem.");
-    //         return;
-    //     }
-
-    //     const dadosCadastro = {
-    //         name: name.trim(),
-    //         email: email.trim(),
-    //         role,
-    //         professionalId: professionalId.trim(),
-    //         institution: institution.trim(),
-    //         gender,
-    //         password,
-    //     };
-
-    //     if (!dadosCadastro.name || !dadosCadastro.email || !dadosCadastro.role || !dadosCadastro.professionalId || !dadosCadastro.institution || !dadosCadastro.gender || !dadosCadastro.password) {
-    //         Alert.alert("Erro", "Tem um ou mais campos em branco, preencha todos para fazer o cadastro");
-    //         return;
-    //     }
-
-    //     try {
-    //         await authService.cadastrar(dadosCadastro);
-    //         Alert.alert("Sucesso!", "Cadastro realizado com sucesso. Agora você pode fazer o login.");
-    //         navigation.goBack();
-    //     } catch (error) {
-    //         const errorMessage = error.response?.data?.error || "Não foi possível realizar o cadastro. Tente novamente.";
-    //         Alert.alert("Erro no Cadastro", errorMessage);
-    //     }
-    // };
 
     return (
         <div style={styles.background}>
             <BotaoVoltar stylesBotao={styles.botaoVoltar}/>
             <div style={styles.container}>
                 <h1 style={styles.title}>Cadastro</h1>
-                <InputTexto label="Nome" placeholder="Digite o Nome Completo" style={styles.inputTexto} value={name} onChangeText={setName}/>
-                <InputTexto label="Email" placeholder="Digite o Email" style={styles.inputTexto} value={email} onChangeText={setEmail}/>
+                <InputTexto error={errors.name ? true : false} helperText={errors.name ? "Campo obrigatório" : ''} label="Nome" placeholder="Digite o Nome Completo" style={styles.inputTexto} value={name} onChange={event => setName(event.target.value)}/>
+                <InputTexto error={errors.email ? true : false} helperText={errors.email ? "Campo obrigatório" : ''} label="Email" placeholder="Digite o Email" style={styles.inputTexto} value={email} onChange={event => setEmail(event.target.value)}/>
                 <InputTexto 
                     id="select" 
-                    label="Gênero" 
+                    label="Gênero"
+                    error={errors.gender ? true : false} 
+                    helperText={errors.gender ? "Campo obrigatório" : ''} 
                     value={gender} 
                     onChange={event => setGender(event.target.value)} 
                     select 
@@ -303,7 +385,9 @@ export const CadastroScreen = ({}) => {
                 </InputTexto>
                 <InputTexto 
                     id="select" 
-                    label="Função/Cargo" 
+                    label="Função/Cargo"
+                    error={errors.role ? true : false} 
+                    helperText={errors.role ? "Campo obrigatório" : ''}  
                     value={role} 
                     onChange={event => setRole(event.target.value)} 
                     select 
@@ -332,14 +416,15 @@ export const CadastroScreen = ({}) => {
                     <MenuItem disableRipple value={'enfermagem'}>Enfermagem</MenuItem>
                     <MenuItem disableRipple value={'outro'}>Outro</MenuItem>
                 </InputTexto>
-                <InputTexto label="Registro Professional" placeholder="Digite o Código" style={styles.inputTexto} value={professionalId} onChangeText={setProfessionalId}/>
-                <InputTexto label="Instituição" placeholder="Digite o Nome da Instituição" style={styles.inputTexto} value={institution} onChangeText={setInstitution}/>
-                <InputTexto label="Senha" type={"password"} placeholder="Digite a Senha" style={styles.inputTexto} value={password} onChangeText={setPassword}/>
-                <InputTexto label="Confirmar Senha" type={"password"} placeholder="Digite novamente a Senha" style={styles.inputTexto} value={confirmPassword} onChangeText={setConfirmPassword}/>
+                <InputTexto error={errors.professionalId ? true : false} helperText={errors.professionalId ? "Campo obrigatório" : ''} label="Registro Professional" placeholder="Digite o Código" style={styles.inputTexto} value={professionalId} onChange={event => setProfessionalId(event.target.value)}/>
+                <InputTexto error={errors.institution ? true : false} helperText={errors.institution ? "Campo obrigatório" : ''} label="Instituição" placeholder="Digite o Nome da Instituição" style={styles.inputTexto} value={institution} onChange={event => setInstitution(event.target.value)}/>
+                <InputTexto error={errors.password ? true : false} helperText={errors.password ? "Campo obrigatório" : ''} label="Senha" type={"password"} placeholder="Digite a Senha" style={styles.inputTexto} value={password} onChange={event => setPassword(event.target.value)}/>
+                <InputTexto error={errors.confirmPassword ? true : false} helperText={errors.confirmPassword ? "Campo obrigatório" : ''} label="Confirmar Senha" type={"password"} placeholder="Digite novamente a Senha" style={styles.inputTexto} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)}/>
                 <div style={styles.containerBotao}>
-                    <Botao style={[styles.botao, {backgroundColor: getColourElement('button')}]} onPress={() => console.log("PORRA")}> Cadastrar-se </Botao>
+                    <Botao variant="contained" style={[styles.botao, {backgroundColor: getColourElement('button')}]} onClick={handleCadastro}> Cadastrar-se </Botao>
                 </div>
             </div>
+            <DialogComponent visible={visible} onClose={handleVisibleDialog} DialogTitulo={dialogText.title} DialogTexto={dialogText.text} DialogAction={dialogText.action}/>
         </div>
     );
 };

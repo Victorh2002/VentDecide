@@ -9,7 +9,7 @@ const CASO_INICIAL = {
     // --- Tela: Identificação do Paciente ---
     patientIdentifier: '',
     birthDate: null,
-    gender: '',
+    gender: 'feminino',
     principalDiagnosis: '',
     height: null,
     previousConditions: [],

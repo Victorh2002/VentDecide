@@ -1,16 +1,31 @@
 import { useState, useContext } from 'react'
-import axios from 'axios';
 import Botao from '../components/Botao';
 import InputTexto from '../components/InputTexto';
 import logo from '../assets/logoventdecide.png'
 import { DarkThemeContext } from '../contexts/DarkThemeContext';
-import { AuthContext } from '../contexts/AuthContext';
+import AuthContext from '../contexts/AuthContext.js';
 import { useNavigate } from 'react-router';
+import { authService } from '../services/authService';
+import DialogComponent from '../components/DialogComponent';
+import DialogInput from '../components/DialogInput';
 
 export const HomeScreen = () => {
     const [token, setToken] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+
+    const initialErrorState = {
+        email: null,
+        password: null
+    }
+
+    const [errors, setErrors] = useState(initialErrorState);
+    const [errorText, setErrorText] = useState({
+        title: '',
+        text: ''
+    });
+    const [visible, setVisible] = useState(false);
+    const [visibleResetPassword, setVisibleResetPassword] = useState(false);
 
     const { getColourElement, changeMode } = useContext(DarkThemeContext);
     const { login, logout } = useContext(AuthContext);
@@ -84,12 +99,59 @@ export const HomeScreen = () => {
         }       
     };
 
+    const handleVisibleDialog = () => {
+        setVisible(!visible);
+    };
+
+    const handleVisibleDialogResetPassword = () => {
+        setVisibleResetPassword(!visibleResetPassword);
+    };
+
     const handleLogin = async () => {
-        const response = await login(email.trim(), password);
-        if (response) {
+        setErrors(initialErrorState);
+        try {
+            const response = await login(email.trim(), password);
+            if (response) {
             navigate("/menu", { replace: true });
-        } else {
-            alert("Credenciais inválidas. Tente novamente.");
+        }
+        } catch (error) {
+            setErrors({
+                email: true,
+                password: true
+            });
+            setErrorText({
+                title: 'Erro',
+                text: 'Credenciais inválidas. Tente novamente.'
+            });
+            handleVisibleDialog();
+        }
+    };
+
+    const handleForgotPassword = async () => {
+        if (email === '') {
+            setErrorText({
+                title: 'Erro',
+                text: 'Email vazio. Tente novamente.'
+            });
+            handleVisibleDialog();
+            return;
+        }
+
+        try {
+            await authService.forgotPassword(email);
+            setErrorText({
+                title: 'Email Enviado',
+                text: `Email enviado para ${email} com o link para realizar a alteração da senha!`
+            });
+            handleVisibleDialog();
+            handleVisibleDialogResetPassword();
+        } catch (error) {
+            const errorMessage = error.response?.data?.error || "Não foi possível enviar o link de restauração da senha. Tente novamente.";
+            setErrorText({
+                title: 'Erro ao enviar o link de restauração de senha',
+                text: errorMessage
+            });
+            handleVisibleDialog();
         }
     };
 
@@ -97,22 +159,12 @@ export const HomeScreen = () => {
         navigate("/cadastro");
     };
 
-    const casos = async () => {
-        try {
-            const response = await axios.get(`https://api.ventdecide.com.br/api/caseStudy/todos`);
-    
-            console.log(response);
-        } catch (error) {
-            throw error;
-        }
-    }
-
     return (
         <div style={styles.container}>
             <img src={logo} style={styles.imagemLogo}/>
-            <InputTexto id='email' variant='outlined' label='Email' value={email} style={styles.inputTexto} placeholder="Digite o Email" onChange={e => setEmail(e.target.value)}/>
+            <InputTexto id='email' error={errors.email ? true : false} helperText={errors.email ? "Verifique o email digitado" : ''} variant='outlined' label='Email' value={email} style={styles.inputTexto} placeholder="Digite o Email" onChange={e => setEmail(e.target.value)}/>
             <br></br>
-            <InputTexto id='password' type={"password"} variant='outlined' label='Password' value={password} style={styles.inputTexto} placeholder="Digite a Senha" onChange={e => setPassword(e.target.value)}/>
+            <InputTexto id='password' error={errors.password ? true : false} helperText={errors.password ? "Verifique a senha digitada" : ''} type={"password"} variant='outlined' label='Password' value={password} style={styles.inputTexto} placeholder="Digite a Senha" onChange={e => setPassword(e.target.value)}/>
             <br></br>
             <div style={styles.containerBotoes}>
                 <Botao variant="contained" style={[styles.botao, {backgroundColor: getColourElement('loginButton')}]} onClick={() => handleLogin()}>
@@ -122,9 +174,29 @@ export const HomeScreen = () => {
                     Cadastro
                 </Botao>
             </div>
-            <Botao variant="contained" style={[styles.botao, {backgroundColor: getColourElement('background'), color: getColourElement('text'), boxShadow: 'none', textDecoration: 'underline'}]} onClick={() => logout()}>
-                Debug: Logout
+            <Botao variant="contained" style={[styles.botao, {backgroundColor: getColourElement('background'), color: getColourElement('text'), boxShadow: 'none', textDecoration: 'underline'}]} onClick={() => handleVisibleDialogResetPassword()}>
+                Esqueci a senha
             </Botao>
+            <DialogComponent visible={visible} onClose={handleVisibleDialog} DialogTitulo={errorText.title} DialogTexto={errorText.text}/>
+            <DialogInput 
+                visible={visibleResetPassword} 
+                onClose={handleVisibleDialogResetPassword} 
+                DialogTitulo={'Digite seu Email para enviar um link de recuperação de senha.'} 
+                DialogInputLabel={'Email'} 
+                DialogInputPlaceholder={'Digite seu Email'}
+                DialogInputValue={email}
+                DialogOnChange={setEmail}
+                DialogAction={[
+                    {
+                        name: 'Enviar',
+                        func: handleForgotPassword
+                    },
+                    {
+                        name: 'Cancelar',
+                        func: ''
+                    },
+                ]}
+            />
         </div>
     )
 };

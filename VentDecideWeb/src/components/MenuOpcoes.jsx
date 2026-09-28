@@ -6,14 +6,26 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import MenuIcon from '@mui/icons-material/Menu';
 import { useNavigate } from 'react-router';
 import Botao from './Botao';
-import { AuthContext } from '../contexts/AuthContext';
+import DialogComponent from './DialogComponent.jsx';
+import AuthContext from '../contexts/AuthContext.js';
 import { DarkThemeContext } from '../contexts/DarkThemeContext';
 
-export const MenuOpcoes = ({stylesMenu, stylesBotao}) => {
+const MenuOpcoes = ({stylesMenu, stylesBotao}) => {
     const { logout } = useContext(AuthContext);
     const { darkMode, changeMode, getColourElement } = useContext(DarkThemeContext);
 
     const [visible, setVisible] = useState(false);
+    const [visibleDialog, setVisibleDialog] = useState(false);
+    const [dialogText, setDialogText] = useState({
+        title: '',
+        text: '',
+        action: [
+            {
+                name: '',
+                func: ''
+            }
+        ]
+    })
     const [anchorEl, setAnchorEl] = useState(null);
     
     const navigate = useNavigate();
@@ -34,6 +46,10 @@ export const MenuOpcoes = ({stylesMenu, stylesBotao}) => {
         },
     };
 
+    const handleVisibleDialog = () => {
+        setVisibleDialog(!visibleDialog);
+    };
+
     const handleDisableMenu = () => {
         setAnchorEl(null);
         setVisible(!visible);
@@ -45,12 +61,25 @@ export const MenuOpcoes = ({stylesMenu, stylesBotao}) => {
     };
 
     const handleLogout = async () => {
-        const response = await logout();
-        if (response) {
-            navigate("/", { replace: true });
-        } else {
-            navigate("/", { replace: true });
-        }
+        setDialogText({
+            title: 'Deslogar',
+            text: 'Deseja deslogar do VentDecide?',
+            action: [
+                {
+                    name: 'Sim',
+                    func: async () => {
+                        const response = await logout();
+                        if (response) { navigate("/", { replace: true })}
+                        else { setVisibleDialog(false) };
+                    }
+                },
+                {
+                    name: 'Não',
+                    func: () => setVisibleDialog(false)
+                }
+            ]
+        });
+        handleVisibleDialog();
     };
 
     return (
@@ -67,6 +96,9 @@ export const MenuOpcoes = ({stylesMenu, stylesBotao}) => {
                 <MenuItem onClick={handleLogout}><LogoutIcon/>⠀Sair do VentDecide</MenuItem>
                 <MenuItem onClick={changeMode}>{darkMode ? <LightModeIcon/> : <DarkModeIcon/>}⠀{darkMode ? "Modo Claro" : "Modo Escuro"}</MenuItem>
             </Menu>
+            <DialogComponent visible={visibleDialog} onClose={handleVisibleDialog} DialogTitulo={dialogText.title} DialogTexto={dialogText.text} DialogAction={dialogText.action}/>
         </>
     );
 };
+
+export default MenuOpcoes

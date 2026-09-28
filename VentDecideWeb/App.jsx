@@ -1,14 +1,16 @@
 import axios from 'axios';
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, redirect } from "react-router";
 import { RouterProvider } from "react-router/dom";
 
-import { ProtectedRoute } from "./src/utils/ProtectedRoute"
+import { authService } from './src/services/authService';
 import { DarkThemeProvider } from "./src/contexts/DarkThemeContext";
-import { AuthProvider } from "./src/contexts/AuthContext";
+import { AuthProvider } from "./src/contexts/AuthContext.jsx";
 import { CasoProvider } from './src/contexts/CasoContext';
 import { MenuScreen } from "./src/screens/MenuScreen";
 import { HomeScreen } from "./src/screens/HomeScreen"
 import { CadastroScreen } from './src/screens/CadastroScreen';
+import { ResetPasswordScreen } from './src/screens/ResetPasswordScreen';
+import { CasoRender } from './src/utils/CasoRender.jsx';
 
 const router = createBrowserRouter([
     {
@@ -20,8 +22,35 @@ const router = createBrowserRouter([
         element: <CadastroScreen />,
     },
     {
+        path: "/recuperacao-senha/:token",
+        loader: async ({params}) => {
+            try {
+                await authService.verifyToken(params);
+                return;  
+            } catch (error) {
+                throw redirect('/');
+            }
+        },
+        element: <ResetPasswordScreen />,
+    },
+    {
         path: "/menu",
-        element: <ProtectedRoute Screen={MenuScreen} restricted={true} />,
+        loader: async () => {
+            try {
+                await authService.verify();
+                return;
+            } catch (error) {
+                throw redirect('/');
+            }
+        },
+        element: <MenuScreen />,
+    },
+    {
+        path: "/caso/:passo",
+        loader: ({params}) => {
+            return params;
+        },
+        element: <CasoRender />,
     },
 ]);
 

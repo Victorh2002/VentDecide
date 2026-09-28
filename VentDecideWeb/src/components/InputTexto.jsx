@@ -1,8 +1,10 @@
 import { TextField } from "@mui/material";
 
-const InputTexto = ({className, value, variant, onChange, label, color, placeholder, type, select, slotProps, style, children}) => {
+const InputTexto = ({className, error, helperText, value, variant, onChange, label, color, placeholder, type, select, slotProps, style, multiline, children}) => {
     return(
         <TextField 
+            error={error}
+            helperText={helperText}
             className={className} 
             value={value} 
             variant={variant} 
@@ -13,6 +15,7 @@ const InputTexto = ({className, value, variant, onChange, label, color, placehol
             type={type} 
             select={select}
             slotProps={slotProps}
+            multiline={multiline}
             sx={style}
         > 
             {children}

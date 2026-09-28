@@ -2,10 +2,10 @@ import { useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import Botao from '../components/Botao';
-import BotaoVoltar from '../components/BotaoVoltar';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
-import { MenuOpcoes } from '../components/MenuOpcoes';
-import { AuthContext } from '../contexts/AuthContext';
+import MenuOpcoes from '../components/MenuOpcoes';
+import DialogComponent from '../components/DialogComponent.jsx';
+import AuthContext from '../contexts/AuthContext.js';
 import { CasoContext } from '../contexts/CasoContext';
 import { DarkThemeContext } from '../contexts/DarkThemeContext';
 
@@ -17,6 +17,13 @@ export const MenuScreen = () => {
     const { getColourElement } = useContext(DarkThemeContext);
     const { casos, todosCasos, deletarCaso, carregarCaso, limparCaso } = useContext(CasoContext);
 
+    const [visible, setVisible] = useState(false);
+    const [dialogText, setDialogText] = useState({
+        title: '',
+        text: '',
+        action: ''
+    });
+
     const [dimensions, setDimensions] = useState({
         height: window.innerHeight,
         width: window.innerWidth,
@@ -27,7 +34,8 @@ export const MenuScreen = () => {
     const styles = {
         /** @type {import('react').CSSProperties} */
         background: {
-            height: '100vh',
+            minHeight: '100vh',
+            height: 'fit-content',
             backgroundColor: getColourElement('background')
         },
         /** @type {import('react').CSSProperties} */
@@ -113,7 +121,7 @@ export const MenuScreen = () => {
         containerCaso: {
             flexDirection: 'row',     // Alinha os itens na horizontal (lado a lado)
             alignItems: 'center',    // Alinha os itens verticalmente no centro
-            justifyContent: 'space-between', // Joga um item para cada ponta
+            justifySelf: 'space-between', // Joga um item para cada ponta
             marginTop: 30,
             alignSelf: "center",
             width: '100%'
@@ -124,8 +132,7 @@ export const MenuScreen = () => {
             width: windowWidth * 0.10,
             height: windowWidth * 0.10,
             minWidth: 0,
-            top: 20,
-            left: windowWidth - 65,
+            left: 20,
             padding: 0,
             borderRadius: 50,
             zIndex: 99,
@@ -166,6 +173,30 @@ export const MenuScreen = () => {
                 height: windowWidth * 0.07,
             },
         },
+        /** @type {import('react').CSSProperties} */
+        botaoRadio: {
+            color: getColourElement('text'),
+            /** @type {import('react').CSSProperties} */
+            '.MuiRadio-root': {
+                color: getColourElement('text'),
+                /** @type {import('react').CSSProperties} */
+                '&.Mui-checked': {
+                    color: getColourElement('button'),
+                },
+            },
+        },
+        /** @type {import('react').CSSProperties} */
+        botaoCheckbox: {
+            color: getColourElement('text'),
+            /** @type {import('react').CSSProperties} */
+            '.MuiCheckbox-root': {
+                color: getColourElement('text'),
+                /** @type {import('react').CSSProperties} */
+                '&.Mui-checked': {
+                    color: getColourElement('button'),
+                },
+            },
+        },
     };
 
     window.addEventListener("resize", () => {
@@ -174,6 +205,43 @@ export const MenuScreen = () => {
             width: window.innerWidth
         })
     });
+
+    const handleVisibleDialog = () => {
+        setVisible(!visible);
+    };
+
+    const handleNovoCaso = () => {
+        limparCaso();
+        navigate('/caso/1');
+    };
+
+    const handleCarregarCaso = (caso) => {
+        carregarCaso(caso);
+        navigate('/caso/1');
+    };
+
+    const handleAuxDeletar = (casoId) => {
+        deletarCaso(casoId);
+        setVisible(false);
+    };
+
+    const handleDeletar = (casoId) => {
+        setDialogText({
+            title: 'Quer excluir esse caso?',
+            text: 'Essa ação não pode ser desfeita.',
+            action: [
+                {
+                    name: 'Sim',
+                    func: () => handleAuxDeletar(casoId),
+                },
+                {
+                    name: "Não",
+                    func: '',
+                }
+            ]
+        })
+        handleVisibleDialog();
+    };
 
     useEffect(() => {
         todosCasos();
@@ -190,16 +258,15 @@ export const MenuScreen = () => {
     return (
         <div style={styles.background}>
             <MenuOpcoes stylesBotao={styles.botaoMenu}/>
-            <BotaoVoltar stylesBotao={styles.botaoVoltar}/>
             <div style={styles.container}>
-                <Botao variant="contained" style={[styles.botaoTop, {backgroundColor: getColourElement('button')}]} onClick={() => console.log(casos)}>
+                <Botao variant="contained" style={[styles.botaoTop, {backgroundColor: getColourElement('button')}]} onClick={handleNovoCaso}>
                     Novo Caso de Estudo
                 </Botao>
                 <div style={styles.separator}></div>
                 {casos.map((caso, index) => {
                     return (
                     <div key={index} style={styles.containerCaso}>
-                        <Botao style={[styles.botaoBottom, {backgroundColor: getColourElement('button')}]} onClick={() => console.log(caso)}> 
+                        <Botao style={[styles.botaoBottom, {backgroundColor: getColourElement('button')}]} onClick={() => handleCarregarCaso(caso)}> 
                             {caso.caseName}
                         </Botao>
                         <Botao style={styles.botaoDeletar} onClick={() => handleDeletar(caso.id)}>
@@ -208,6 +275,7 @@ export const MenuScreen = () => {
                     </div>); 
                 })}
             </div>
+            <DialogComponent visible={visible} onClose={handleVisibleDialog} DialogTitulo={dialogText.title} DialogTexto={dialogText.text} DialogAction={dialogText.action}/>
         </div>
     );
 }
