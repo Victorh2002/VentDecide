@@ -9,7 +9,7 @@ import DropdownComponent from '../components/dropdown';
 import { authService } from '../services/authService'
 import { ThemeContext } from '../contexts/ThemeContext';
 
-export function CadastroScreen({ navigation }) {
+export const CadastroScreen = ({ navigation }) => {
     const { getColourElement } = useContext(ThemeContext);
 
     const [name, setName] = useState('');

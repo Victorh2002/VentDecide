@@ -19,7 +19,7 @@ import { FormGasometria } from '../components/forms/FormGasometria';
 import { FormAnionGap } from '../components/forms/FormAnionGap';
 import { FormParametrosVentilador } from '../components/forms/FormParametrosVentilador';
 
-export function CasoEstudoScreen({ navigation }) {
+export const CasoEstudoScreen = ({ navigation }) => {
     const windowDimensions = Dimensions.get('window');
     const screenDimensions = Dimensions.get('screen');
 
@@ -405,7 +405,7 @@ export function CasoEstudoScreen({ navigation }) {
                         {passo === TOTAL_PASSOS && (
                             <>
                                 <Botao style={styles.botao} textoBotao="Salvar Caso" corTexto={"#FFFFFF"} corBotao={getColourElement('button')} onPress={handleSalvar}/>
-                                <Botao style={styles.botao} textoBotao="Exportar PDF" corTexto={"#FFFFFF"} corBotao={getColourElement('button')} onPress={handleExportarPDF}/>
+                                {/* <Botao style={styles.botao} textoBotao="Exportar PDF" corTexto={"#FFFFFF"} corBotao={getColourElement('button')} onPress={handleExportarPDF}/> */}
                             </>
                         )}
                     </ScrollView>

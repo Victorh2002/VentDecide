@@ -34,6 +34,9 @@ local.properties
 *.keystore
 !debug.keystore
 .kotlin/
+android/.settings/
+gradle copy.properties
+build copy.gradle
 
 # node.js
 #

@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'https://electric-amoeba-light.ngrok-free.app/api/caseStudy';
+const API_URL = 'https://api.ventdecide.com.br/api/caseStudy';
 
 const todosCasos = () => {
     return axios.get(`${API_URL}`);

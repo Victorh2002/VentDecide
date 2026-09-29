@@ -1,0 +1,22 @@
+html {
+    font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+    height: 100%;
+    overflow: auto;
+}
+#root, body {
+    min-height: 100%;
+    height: auto;
+    margin: inherit;
+}
+.containerProhibitedUser {
+    display: flex;
+    align-items: center;
+    justify-self: center;
+    height: inherit;
+}
+.prohibitedUser {
+    width: fit-content;
+}
+pdfjs-viewer-element {
+    height: 90vh;
+}

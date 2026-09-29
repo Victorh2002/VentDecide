@@ -5,7 +5,7 @@ import { Avatar, Card } from 'react-native-paper';
 import BotaoIcon from '../components/botaoIcon';
 import { ThemeContext } from '../contexts/ThemeContext';
 
-export function SobreScreen({ navigation }) {
+export const SobreScreen = ({ navigation }) => {
     const { getColourElement } = useContext(ThemeContext);
 
     return (

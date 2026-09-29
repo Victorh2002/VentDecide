@@ -157,11 +157,9 @@ const styles = StyleSheet.create({
     resultsContainer: { 
         marginTop: 20, 
         padding: 15, 
-        backgroundColor: '#FFFFFF', 
         borderRadius: 8 ,
         marginBottom: 31,
         borderWidth: 1,
-        borderColor: '#e2e8f0',
     },
     resultTitle: { 
         fontWeight: 'bold',
