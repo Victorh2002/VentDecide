@@ -4,6 +4,7 @@ import InputTexto from '../../components/InputTexto'
 import Botao from '../../components/Botao';
 import MenuOpcoes from '../../components/MenuOpcoes';
 import BotaoVoltar from '../../components/BotaoVoltar';
+import DialogComponent from '../../components/DialogComponent';
 import { CasoContext } from '../../contexts/CasoContext';
 import { DarkThemeContext } from '../../contexts/DarkThemeContext';
 import { calculosService } from '../../utils/calculosService';
@@ -19,6 +20,23 @@ export function FormGasometria(){
     const [resultados, setResultados] = useState({
         pao2Fio2: casoAtual.pao2Fio2Ratio,
         acidBaseStatus: casoAtual.acidBaseStatus,
+        hipoxemia: casoAtual.hipoxemia
+    });
+
+    const initialErrorState = {
+        ph: null,
+        paco2: null,
+        pao2: null,
+        hco3: null,
+        be: null
+    }
+
+    const [visible, setVisible] = useState(false);
+    const [errors, setErrors] = useState(initialErrorState);
+    const [dialogText, setDialogText] = useState({
+        title: '',
+        text: '',
+        action: ''
     });
 
     const [dimensions, setDimensions] = useState({
@@ -208,21 +226,96 @@ export function FormGasometria(){
         })
     });
 
+    const handleVisible = () => {
+        setVisible(!visible);
+    };
+
     const handleCalcular = () => {
+        const dadosGasometria = {
+            ph: casoAtual.ph,
+            paco2: casoAtual.paco2,
+            pao2: casoAtual.pao2,
+            hco3: casoAtual.hco3,
+            be: casoAtual.be
+        };
+
+        setErrors(initialErrorState);
+
+        let errorsAux = initialErrorState;
+        let temErro = false;
+
+        for (const dado in dadosGasometria) {
+            if (!dadosGasometria[dado]) {
+                errorsAux[dado] = true;
+                temErro = true;
+            }
+        }
+
+        setErrors(errorsAux)
+
+        if (temErro) {
+            handleVisible();
+            setDialogText({
+                title: 'Erro',
+                text: 'Tem um ou mais campos em branco, preencha todos para prosseguir para o próximo passo.',
+                action: ''
+            })
+            return;
+        }
+        
         const { ph, paco2, hco3, pao2, fio2_gasometry} = casoAtual;
 
         const pao2Fio2Result = calculosService.calculatePao2Fio2(pao2, fio2_gasometry);
         const acidBaseStatusResult = calculosService.interpretAcidBase(ph, paco2, hco3);
+        const hipoxemiaResult = calculosService.interpetHipoxemia(pao2);
         
         setResultados({
             pao2Fio2: pao2Fio2Result,
             acidBaseStatus: acidBaseStatusResult,
+            hipoxemia: hipoxemiaResult
         });
 
         atualizarDadosCaso({
             pao2Fio2Ratio: pao2Fio2Result,
             acidBaseStatus: acidBaseStatusResult,
+            hipoxemia: hipoxemiaResult
         });
+    };
+
+    const handleProximo = (proximo) => {
+        const dadosGasometria = {
+            ph: casoAtual.ph,
+            paco2: casoAtual.paco2,
+            pao2: casoAtual.pao2,
+            hco3: casoAtual.hco3,
+            be: casoAtual.be
+        };
+
+        setErrors(initialErrorState);
+
+        let errorsAux = initialErrorState;
+        let temErro = false;
+
+        for (const dado in dadosGasometria) {
+            if (!dadosGasometria[dado]) {
+                errorsAux[dado] = true;
+                temErro = true;
+            }
+        }
+
+        setErrors(errorsAux)
+
+        if (temErro) {
+            handleVisible();
+            setDialogText({
+                title: 'Erro',
+                text: 'Tem um ou mais campos em branco, preencha todos para prosseguir para o próximo passo.',
+                action: ''
+            })
+            return;
+        }
+
+        navigate(proximo)
     };
 
     if (dimensions.width > dimensions.height) {
@@ -231,7 +324,7 @@ export function FormGasometria(){
                 <h1 style={{color: getColourElement('text')}}>POR FAVOR USAR O CELULAR EM PÉ</h1>
             </div>
         );
-    }
+    };
 
     return (
         <div style={styles.background}>
@@ -242,6 +335,8 @@ export function FormGasometria(){
                 <InputTexto
                     label="pH"
                     placeholder="7.35 - 7.45"
+                    error={errors.ph ? true : false} 
+                    helperText={errors.ph ? "Campo obrigatório" : ''}
                     style={styles.inputTexto}
                     value={String(casoAtual.ph || '').replace(".", ",")}
                     onChange={(event) => atualizarDadosCaso({ ph: handleDecimal(event.target.value) })}
@@ -249,6 +344,8 @@ export function FormGasometria(){
                 <InputTexto
                     label="PaCO₂ (mmHg)"
                     placeholder="35 - 45"
+                    error={errors.paco2 ? true : false} 
+                    helperText={errors.paco2 ? "Campo obrigatório" : ''}
                     style={styles.inputTexto}
                     value={String(casoAtual.paco2 || '')}
                     onChange={(event) => atualizarDadosCaso({ paco2: event.target.value })}
@@ -256,6 +353,8 @@ export function FormGasometria(){
                 <InputTexto
                     label="PaO₂ (mmHg)"
                     placeholder="80 - 100"
+                    error={errors.pao2 ? true : false} 
+                    helperText={errors.pao2 ? "Campo obrigatório" : ''}
                     style={styles.inputTexto}
                     value={String(casoAtual.pao2 || '')}
                     onChange={(event) => atualizarDadosCaso({ pao2: event.target.value })}
@@ -263,6 +362,8 @@ export function FormGasometria(){
                 <InputTexto
                     label="HCO₃⁻ (mEq/L)"
                     placeholder="22 - 26"
+                    error={errors.hco3 ? true : false} 
+                    helperText={errors.hco3 ? "Campo obrigatório" : ''}
                     style={styles.inputTexto}
                     value={String(casoAtual.hco3 || '')}
                     onChange={(event) => atualizarDadosCaso({ hco3: event.target.value })}
@@ -270,6 +371,8 @@ export function FormGasometria(){
                 <InputTexto
                     label="Excesso de Base (BE) (mEq/L)"
                     placeholder="-2 - +2"
+                    error={errors.be ? true : false} 
+                    helperText={errors.be ? "Campo obrigatório" : ''}
                     style={styles.inputTexto}
                     value={String(casoAtual.be || '')}
                     onChange={(event) => atualizarDadosCaso({ be: event.target.value })}
@@ -288,36 +391,24 @@ export function FormGasometria(){
                     value={String(casoAtual.fio2_gasometry || '')}
                     onChange={(event) => atualizarDadosCaso({ fio2_gasometry: event.target.value })}
                 />
-                <InputTexto
-                    label="Ppico (cmH₂O)"
-                    placeholder="<35"
-                    style={styles.inputTexto}
-                    value={String(casoAtual.ppico || '')}
-                    onChange={(event) => atualizarDadosCaso({ ppico: event.target.value })}
-                />
-                <InputTexto
-                    label="Pplato (cmH₂O)"
-                    placeholder="≤30"
-                    style={styles.inputTexto}
-                    value={String(casoAtual.pplato || '')}
-                    onChange={(event) => atualizarDadosCaso({ pplato: event.target.value })}
-                />
             </div>
             <div style={styles.containerBotao}>
                 <Botao style={[styles.botao, {backgroundColor: getColourElement('button')}]} onClick={() => handleCalcular()}> Calcular </Botao>
             </div>
-            {resultados.pao2Fio2 !== null && resultados.acidBaseStatus !== '' && 
+            {resultados.acidBaseStatus !== '' && 
                 <>
                     <div style={styles.resultsContainer}>
                         <p style={styles.resultTitle}>Resultados:</p>
                         <p style={styles.textDados}>Relação PaO₂/FiO₂: {resultados.pao2Fio2 ? resultados.pao2Fio2.toFixed(2) : 'N/A'}</p>
                         <p style={styles.textDados}>Interpretação Ácido-Base: {resultados.acidBaseStatus || 'N/A'}</p>
+                        <p style={styles.textDados}>Hipoxemia: {resultados.hipoxemia || 'N/A'}</p>
                     </div>
                     <div style={styles.containerBotao}>
-                        <Botao style={[styles.botao, {backgroundColor: getColourElement('button')}]} onClick={resultados.acidBaseStatus === 'Acidose Metabólica' ? () => navigate('/caso/4') : () => navigate('/caso/5')}> Próximo </Botao>
+                        <Botao style={[styles.botao, {backgroundColor: getColourElement('button')}]} onClick={resultados.acidBaseStatus === 'Acidose Metabólica' ? () => handleProximo('/caso/4') : () => navigate('/caso/5')}> Próximo </Botao>
                     </div>
                 </>
             }
+            <DialogComponent visible={visible} onClose={handleVisible} DialogTitulo={dialogText.title} DialogTexto={dialogText.text}/>
         </div>
     );
 };

@@ -10,16 +10,19 @@ import { MenuScreen } from "./src/screens/MenuScreen";
 import { HomeScreen } from "./src/screens/HomeScreen"
 import { CadastroScreen } from './src/screens/CadastroScreen';
 import { ResetPasswordScreen } from './src/screens/ResetPasswordScreen';
+import { ErrorScreen } from './src/screens/ErrorScreen.jsx';
 import { CasoRender } from './src/utils/CasoRender.jsx';
 
 const router = createBrowserRouter([
     {
         path: "/",
         element: <HomeScreen />,
+        errorElement: <ErrorScreen /> 
     },
     {
         path: "/cadastro",
         element: <CadastroScreen />,
+        errorElement: <ErrorScreen />
     },
     {
         path: "/recuperacao-senha/:token",
@@ -28,10 +31,11 @@ const router = createBrowserRouter([
                 await authService.verifyToken(params);
                 return;  
             } catch (error) {
-                throw redirect('/');
+                throw redirect('/erro');
             }
         },
         element: <ResetPasswordScreen />,
+        errorElement: <ErrorScreen />
     },
     {
         path: "/menu",
@@ -40,10 +44,11 @@ const router = createBrowserRouter([
                 await authService.verify();
                 return;
             } catch (error) {
-                throw redirect('/');
+                throw redirect('/erro');
             }
         },
         element: <MenuScreen />,
+        errorElement: <ErrorScreen /> 
     },
     {
         path: "/caso/:passo",
@@ -52,11 +57,16 @@ const router = createBrowserRouter([
                 await authService.verify();
                 return params;
             } catch (error) {
-                throw redirect('/');
+                throw redirect('/erro');
             }
         },
         element: <CasoRender />,
+        errorElement: <ErrorScreen /> 
     },
+    {
+        path: "/erro",
+        element: <ErrorScreen />
+    }
 ]);
 
 const App = () => {

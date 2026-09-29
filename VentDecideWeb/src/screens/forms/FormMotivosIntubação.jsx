@@ -1,5 +1,5 @@
 import { useState, useContext, useEffect } from 'react';
-import { FormControlLabel, Checkbox } from '@mui/material';
+import { FormControlLabel, RadioGroup, Radio, Checkbox } from '@mui/material';
 import InputTexto from '../../components/InputTexto'
 import MenuOpcoes from '../../components/MenuOpcoes';
 import BotaoVoltar from '../../components/BotaoVoltar';
@@ -58,7 +58,13 @@ export function FormMotivosIntubacao(){
     const [visible, setVisible] = useState(false);
     const [textInfo, setTextInfo] = useState({
         title: '',
-        text: ''
+        text: '',
+        action: [
+            {
+                name: '',
+                func: ''
+            }
+        ]
     });
 
     const [dimensions, setDimensions] = useState({
@@ -188,6 +194,7 @@ export function FormMotivosIntubacao(){
         checkboxContainer: {
             display: 'flex',
             justifyContent: 'space-between',
+            width: '100%',
             marginTop: 15,
         },
         /** @type {import('react').CSSProperties} */
@@ -204,12 +211,27 @@ export function FormMotivosIntubacao(){
             },
         },
         /** @type {import('react').CSSProperties} */
+        botaoRadio: {
+            color: getColourElement('text'),
+            flexDirection: 'row',
+            marginTop: 5,
+            marginLeft: 41,
+            /** @type {import('react').CSSProperties} */
+            '.MuiRadio-root': {
+                color: getColourElement('text'),
+                /** @type {import('react').CSSProperties} */
+                '&.Mui-checked': {
+                    color: getColourElement('button'),
+                },
+            },
+        },
+        /** @type {import('react').CSSProperties} */
         title: {
             fontSize: 28,
             fontWeight: "bold",
             width: '100%',
             marginBottom: 0,
-            marginLeft: 40,
+            marginLeft: 41,
             marginTop: 90,
             color: getColourElement('text')
         },
@@ -244,20 +266,6 @@ export function FormMotivosIntubacao(){
         setVisible(!visible);
     };
 
-    const handleCheckboxChange = (reasonKey) => {
-        const currentReasons  = casoAtual.intubationReasons  || [];
-        const newReasons = [...currentReasons ];
-
-        if (newReasons.includes(reasonKey)) {
-            const index = newReasons.indexOf(reasonKey);
-            newReasons.splice(index, 1);
-        } else {
-            newReasons.push(reasonKey);
-        }
-
-        atualizarDadosCaso({ intubationReasons: newReasons });
-    };
-
     const handleOutroCheckboxPress = () => {
         const isCurrentlyVisible = showOutroInput;
         setShowOutroInput(!isCurrentlyVisible);
@@ -269,6 +277,24 @@ export function FormMotivosIntubacao(){
             atualizarDadosCaso({ otherIntubationReason: auxOutro });
             setAuxOutro('');
         }
+    };
+
+    const handleProximo = () => {
+        setTextInfo({
+            title: 'Gasometra',
+            text: 'O paciente tem Gasometria Arterial já analisada?',
+            action:[
+                {
+                    name: 'Sim',
+                    func: () => navigate('/caso/3')
+                },
+                {
+                    name: 'Não',
+                    func: () => navigate('/caso/5')
+                },
+            ]
+        });
+        handleVisibleDialog();
     };
 
     const showInfo = (motivoKey) => {
@@ -300,26 +326,28 @@ export function FormMotivosIntubacao(){
             <BotaoVoltar stylesBotao={styles.botaoVoltar} alternativo={true}/>
             <div style={styles.container}>
                 <h1 style={styles.title}>Motivos da Intubação</h1>
-                {MOTIVOS_INTUBACAO.map((item) => (
-                    <div
-                        key={item.key}
-                        style={styles.checkboxContainer}
-                    >   
-                        <FormControlLabel
-                            label={item.label}
-                            sx={styles.botaoCheckbox}
-                            control={<Checkbox checked={
-                                casoAtual.intubationReasons.includes(item.key)
-                                    ? true
-                                    : false
-                            } />}
-                            onClick={() => handleCheckboxChange(item.key)}
-                        />
-                        <Botao style={styles.botaoInfo} onClick={() => showInfo(item.key)}>
-                            <InfoOutlinedIcon />
-                        </Botao>
-                    </div>
-                ))}
+                <RadioGroup
+                    name="radio-buttons-group"
+                    sx={styles.botaoRadio}
+                    value={casoAtual.intubationReasons}
+                    onChange={(event) => atualizarDadosCaso({ intubationReasons: event.target.value })}
+                >
+                    {MOTIVOS_INTUBACAO.map((item) => (
+                        <div
+                            key={item.key}
+                            style={styles.checkboxContainer}
+                        >   
+                            <FormControlLabel
+                                label={item.label}
+                                value={item.key}
+                                control={<Radio />}
+                            />
+                            <Botao style={styles.botaoInfo} onClick={() => showInfo(item.key)}>
+                                <InfoOutlinedIcon />
+                            </Botao>
+                        </div>
+                    ))}
+                </RadioGroup>
 
                 <FormControlLabel
                     label={"Outro:"}
@@ -339,9 +367,9 @@ export function FormMotivosIntubacao(){
                 )}
             </div>
             <div style={styles.containerBotao}>
-                <Botao style={[styles.botao, {backgroundColor: getColourElement('button')}]} onClick={() => navigate('/caso/3')}> Próximo </Botao>
+                <Botao style={[styles.botao, {backgroundColor: getColourElement('button')}]} onClick={() => handleProximo()}> Próximo </Botao>
             </div>
-            <DialogComponent visible={visible} onClose={handleVisibleDialog} DialogTitulo={textInfo.title} DialogTexto={textInfo.text}/>
+            <DialogComponent visible={visible} onClose={handleVisibleDialog} DialogTitulo={textInfo.title} DialogTexto={textInfo.text} DialogAction={textInfo.action}/>
         </div>
     );
 };

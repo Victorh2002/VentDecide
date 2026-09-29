@@ -17,3 +17,6 @@ html {
 .prohibitedUser {
     width: fit-content;
 }
+pdfjs-viewer-element {
+    height: 90vh;
+}

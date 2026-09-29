@@ -16,7 +16,7 @@ const CASO_INICIAL = {
     otherConditions: '',
     sedationBlocker: false,
     // --- Tela: Motivos da Intubação ---
-    intubationReasons: [],
+    intubationReasons: 'Insuficiência respiratória hipoxêmica',
     otherIntubationReason: '',
     // --- Tela: Gasometria ---
     ph: null,
@@ -26,28 +26,31 @@ const CASO_INICIAL = {
     be: null,
     sao2: null,
     fio2_gasometry: null,
-    ppico: null,
-    pplato: null,
     pao2Fio2Ratio: null,
     acidBaseStatus: '',
+    hipoxemia: '',
     // --- Tela: Ânion Gap ---
     na: null,
     cl: null,
+    albumin: null,
     anionGap: null,
     anionGapCorrected: null,
     // --- Tela: Parâmetros Ventilatórios ---
     ventilationMode: '',
-    vt_vcv: null,
+    vt: null,
     flow_vcv: null,
-    ti_vcv: null,
+    ti: null,
     pip_pcv: null,
-    ti_pcv: null,
     ps_psv: null,
-    peep_psv: null,
+    ciclagem: '',
+    riseTime: null,
+    ppico: null,
+    pplato: null,
     rr: null,
     peep: null,
     fio2_ventilation: null,
     trigger: '',
+    dp: null,
 };
 
 export const CasoProvider = ({ children }) => {
@@ -103,8 +106,8 @@ export const CasoProvider = ({ children }) => {
             const camposNumericos = [
                 'height', 'ph', 'paco2', 'pao2', 'hco3', 'be', 'sao2', 'na', 'cl',
                 'fio2_gasometry', 'ppico', 'pplato', 'pao2Fio2Ratio', 'albumin', 'anionGap', 'anionGapCorrected', 
-                'vt_vcv', 'flow_vcv', 'ti_vcv', 'pip_pcv', 'ti_pcv', 'ps_psv', 'peep_psv', 
-                'rr', 'peep', 'fio2_ventilation'
+                'vt', 'flow_vcv', 'ti', 'pip_pcv', 'ps_psv', 'riseTime',
+                'rr', 'peep', 'fio2_ventilation', 'dp'
             ];
 
             camposNumericos.forEach(campo => {
@@ -135,8 +138,8 @@ export const CasoProvider = ({ children }) => {
             const camposNumericos = [
                 'height', 'ph', 'paco2', 'pao2', 'hco3', 'be', 'sao2', 'na', 'cl',
                 'fio2_gasometry', 'ppico', 'pplato', 'pao2Fio2Ratio', 'albumin', 'anionGap', 'anionGapCorrected', 
-                'vt_vcv', 'flow_vcv', 'ti_vcv', 'pip_pcv', 'ti_pcv', 'ps_psv', 'peep_psv', 
-                'rr', 'peep', 'fio2_ventilation'
+                'vt', 'flow_vcv', 'ti', 'pip_pcv', 'ps_psv', 'riseTime', 
+                'rr', 'peep', 'fio2_ventilation', 'dp'
             ];
 
             camposNumericos.forEach(campo => {

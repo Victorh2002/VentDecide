@@ -1,4 +1,4 @@
-import { useLoaderData, Navigate } from "react-router";
+import { useLoaderData } from "react-router";
 import { useContext } from "react";
 import { CasoContext } from "../contexts/CasoContext";
 

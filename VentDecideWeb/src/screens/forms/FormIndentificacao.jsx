@@ -13,6 +13,7 @@ import { calculosService } from '../../utils/calculosService';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { useNavigate } from 'react-router';
+import DialogComponent from '../../components/DialogComponent';
 
 const CONDICOES_PREVIAS = [
     { key: 'DPOC', label: 'DPOC' },
@@ -37,6 +38,21 @@ export const FormIndentificacao = () => {
     const [data, setData] = useState(
         casoAtual.birthDate instanceof Date ? casoAtual.birthDate.toLocaleDateString('pt-BR') : ''
     );
+
+    const initialErrorState = {
+        caseName: null,
+        birthDate: null,
+        height: null,
+        principalDiagnosis: null,
+    }
+
+    const [visible, setVisible] = useState(false);
+    const [errors, setErrors] = useState(initialErrorState);
+    const [dialogText, setDialogText] = useState({
+        title: '',
+        text: '',
+        action: ''
+    });
 
     const [dimensions, setDimensions] = useState({
         height: window.innerHeight,
@@ -229,6 +245,7 @@ export const FormIndentificacao = () => {
         textDadosPlacholder: {
             fontSize: 16,
             marginLeft: 30,
+            marginBottom: 0,
             color: getColourElement('placeholder')
         },
         inputTexto: {
@@ -277,6 +294,13 @@ export const FormIndentificacao = () => {
             marginTop: 5,
             marginLeft: 30,
             width: '80%'
+        },
+        /** @type {import('react').CSSProperties} */
+        helperText: {
+            display: errors.caseName ? 'inherit' : 'none',
+            color: '#d32f2f',
+            marginLeft: 30,
+            fontSize: '0.75rem'
         },
     };
 
@@ -336,9 +360,7 @@ export const FormIndentificacao = () => {
             });
         }   
 
-        console.log(dataFormatada, data, data)
-
-        if (dataFormatada.length === 10 && data.length !== 10) {
+        if (dataFormatada.length === 10) {
             if (dayjs(dataFormatada, 'DD/MM/YYYY', true).isValid() === true) {
                 atualizarDadosCaso({ birthDate: dayjs(dataFormatada, 'DD/MM/YYYY', true).toDate() });
             }
@@ -347,6 +369,49 @@ export const FormIndentificacao = () => {
             setData(dataFormatada);
             atualizarDadosCaso({ birthDate: null });
         }
+    };
+
+    const handleVisibleDialog = () => {
+        setVisibleDialog(!visibleDialog);
+    };
+
+    const handleVisible = () => {
+        setVisible(!visible);
+    };
+
+    const handleProximo = (proximo) => {
+        const dadosIndentificacao = {
+            caseName: casoAtual.caseName,
+            birthDate: casoAtual.birthDate,
+            height: casoAtual.height,
+            principalDiagnosis: casoAtual.principalDiagnosis,
+        };
+
+        setErrors(initialErrorState);
+
+        let errorsAux = initialErrorState;
+        let temErro = false;
+
+        for (const dado in dadosIndentificacao) {
+            if (!dadosIndentificacao[dado]) {
+                errorsAux[dado] = true;
+                temErro = true;
+            }
+        }
+
+        setErrors(errorsAux)
+
+        if (temErro) {
+            handleVisible();
+            setDialogText({
+                title: 'Erro',
+                text: 'Tem um ou mais campos em branco, preencha todos para prosseguir para o próximo passo.',
+                action: ''
+            })
+            return;
+        }
+
+        navigate(proximo)
     };
 
     useEffect(() => {
@@ -358,10 +423,6 @@ export const FormIndentificacao = () => {
     const idade = calculosService.calculateAge(casoAtual.birthDate);
     const pesoPredito = calculosService.calculatePredictedWeight(casoAtual.height, casoAtual.gender);
     const imc = calculosService.calculateIMC(pesoPredito, casoAtual.height);
-
-    const handleVisibleDialog = () => {
-        setVisibleDialog(!visibleDialog);
-    };
 
     if (dimensions.width > dimensions.height) {
         return (
@@ -382,6 +443,7 @@ export const FormIndentificacao = () => {
                         <EditIcon />
                     </Botao>
                 </div>
+                <p style={styles.helperText}>Campo Obrigatório</p>
                 <p style={styles.text}>Identificação do Caso</p>
                 <InputTexto
                     label="Código do Prontuário"
@@ -397,12 +459,14 @@ export const FormIndentificacao = () => {
                     value={casoAtual.gender}
                     onChange={(event) => atualizarDadosCaso({ gender: event.target.value })}
                 >
-                    <FormControlLabel value="feminino" control={<Radio />} label="Feminio" />
+                    <FormControlLabel value="feminino" control={<Radio />} label="Feminino" />
                     <FormControlLabel value="masculino" control={<Radio />} label="Masculino" />
                 </RadioGroup>
                 <InputTexto
                     label="Data de Nascimento"
                     placeholder="DD/MM/AAAA"
+                    error={errors.birthDate ? true : false} 
+                    helperText={errors.birthDate ? "Campo obrigatório" : ''}
                     style={styles.inputTexto}
                     value={data}
                     maxLength={10}
@@ -420,6 +484,8 @@ export const FormIndentificacao = () => {
                 <InputTexto
                     label="Altura (em cm)"
                     placeholder="Digite a Altura"
+                    error={errors.height ? true : false} 
+                    helperText={errors.height ? "Campo obrigatório" : ''}
                     style={styles.inputTexto}
                     value={String(casoAtual.height || '')}
                     onChange={(event) => atualizarDadosCaso({ height: event.target.value })}
@@ -428,6 +494,8 @@ export const FormIndentificacao = () => {
                 <InputTexto
                     label="Diagnóstico Principal"
                     placeholder="Digite o Diagnóstico"
+                    error={errors.principalDiagnosis ? true : false} 
+                    helperText={errors.principalDiagnosis ? "Campo obrigatório" : ''}
                     style={styles.inputTexto}
                     value={casoAtual.principalDiagnosis}
                     onChange={(event) => atualizarDadosCaso({ principalDiagnosis: event.target.value })}
@@ -474,8 +542,9 @@ export const FormIndentificacao = () => {
                 />
             </div>
             <div style={styles.containerBotao}>
-                <Botao style={[styles.botao, {backgroundColor: getColourElement('button')}]} onClick={() => navigate('/caso/2')}> Próximo </Botao>
+                <Botao style={[styles.botao, {backgroundColor: getColourElement('button')}]} onClick={() => handleProximo('/caso/2')}> Próximo </Botao>
             </div>
+            <DialogComponent visible={visible} onClose={handleVisible} DialogTitulo={dialogText.title} DialogTexto={dialogText.text}/>
             <DialogInput 
                 visible={visibleDialog} 
                 onClose={handleVisibleDialog}

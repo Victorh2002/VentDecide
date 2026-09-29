@@ -281,6 +281,10 @@ export const CadastroScreen = ({}) => {
         let temErro = false;
 
         for (const dado in dadosCadastro) {
+            if (dado === professionalId || dado === institution) {
+                continue;
+            }
+
             if (!dadosCadastro[dado]) {
                 errorsAux[dado] = true;
                 temErro = true;
@@ -296,7 +300,7 @@ export const CadastroScreen = ({}) => {
             handleVisibleDialog();
             setDialogText({
                 title: 'Erro',
-                text: 'Tem um ou mais campos em branco, preencha todos para fazer o cadastro',
+                text: 'Tem um ou mais campos em branco, preencha todos para fazer o cadastro.',
                 action: ''
             })
             return;
@@ -306,7 +310,7 @@ export const CadastroScreen = ({}) => {
             handleVisibleDialog();
             setDialogText({
                 title: 'Erro',
-                text: 'Senhas não coincidem, tente novamente',
+                text: 'Senhas não coincidem, tente novamente.',
                 action: ''
             })
             return;
@@ -416,8 +420,8 @@ export const CadastroScreen = ({}) => {
                     <MenuItem disableRipple value={'enfermagem'}>Enfermagem</MenuItem>
                     <MenuItem disableRipple value={'outro'}>Outro</MenuItem>
                 </InputTexto>
-                <InputTexto error={errors.professionalId ? true : false} helperText={errors.professionalId ? "Campo obrigatório" : ''} label="Registro Professional" placeholder="Digite o Código" style={styles.inputTexto} value={professionalId} onChange={event => setProfessionalId(event.target.value)}/>
-                <InputTexto error={errors.institution ? true : false} helperText={errors.institution ? "Campo obrigatório" : ''} label="Instituição" placeholder="Digite o Nome da Instituição" style={styles.inputTexto} value={institution} onChange={event => setInstitution(event.target.value)}/>
+                <InputTexto label="Registro Professional" placeholder="Digite o Código" style={styles.inputTexto} value={professionalId} onChange={event => setProfessionalId(event.target.value)}/>
+                <InputTexto label="Instituição" placeholder="Digite o Nome da Instituição" style={styles.inputTexto} value={institution} onChange={event => setInstitution(event.target.value)}/>
                 <InputTexto error={errors.password ? true : false} helperText={errors.password ? "Campo obrigatório" : ''} label="Senha" type={"password"} placeholder="Digite a Senha" style={styles.inputTexto} value={password} onChange={event => setPassword(event.target.value)}/>
                 <InputTexto error={errors.confirmPassword ? true : false} helperText={errors.confirmPassword ? "Campo obrigatório" : ''} label="Confirmar Senha" type={"password"} placeholder="Digite novamente a Senha" style={styles.inputTexto} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)}/>
                 <div style={styles.containerBotao}>

@@ -18,17 +18,11 @@ export const calculatePredictedWeight = (heightCm, gender) => {
         return null;
     }
 
-    const heightInInches = height / 2.54;
-
-    if (heightInInches <= 60) {
-        return gender === 'masculino' ? 50 : 45.5;
-    }
-
     let predictedWeight;
     if (gender === 'masculino') {
-        predictedWeight = 50 + 2.3 * (heightInInches - 60);
+        predictedWeight = 50 + 0.91 * (height - 152.4);
     } else if (gender === 'feminino') {
-        predictedWeight = 45.5 + 2.3 * (heightInInches - 60);
+        predictedWeight = 45.5 + 0.91 * (height - 152.4);
     } else {
         return null; 
     }
@@ -81,6 +75,13 @@ export const calculateAnionGapCorrected = (ag, albumin) => {
     return numAg + 2.5 * (4.4 + numAlb);
 };
 
+export const calculateDrivingPressure = (pplato, peep) => {
+    const numPplato = Number(pplato);
+    const numPeep = Number(peep);
+
+    return numPplato - numPeep;
+}
+
 export const interpretAcidBase = (ph, paco2, hco3) => {
     const numPh = Number(ph);
     const numPaco2 = Number(paco2);
@@ -105,6 +106,26 @@ export const interpretAcidBase = (ph, paco2, hco3) => {
     }
 };
 
+export const interpetHipoxemia = (pao2) => {
+    const numPao2 = Number(pao2);
+
+    if (!numPao2) {
+        return null;
+    }
+
+    if (numPao2 >= 80) {
+        return 'Normal';
+    } else if (numPao2 < 80 && numPao2 >= 60) {
+        return 'Hipoxemia leve';
+    } else if (numPao2 < 60 && numPao2 >= 40) {
+        return 'Hipoxemia moderada';
+    } else if (numPao2 < 40) {
+        return 'Hipoxemia grave';
+    } else {
+        return null
+    }
+};
+
 export const getVentilationSuggestions = (reasons, predictedWeight) => {
     const weight = Number(predictedWeight);
     if (!weight || weight <= 0) {
@@ -112,34 +133,55 @@ export const getVentilationSuggestions = (reasons, predictedWeight) => {
     }
 
     let suggestions = {
-        vt_vcv: (weight * 7).toFixed(0),
+        vt: (weight * 7).toFixed(0),
         rr: '15',
         peep: '5',
-        ti_vcv: '1.0',
+        ti: '1.0',
     };
 
     if (reasons.includes('Insuficiência respiratória hipoxêmica')) {
         suggestions = {
-            vt_vcv: (weight * 6).toFixed(0),
-            rr: '18',
-            peep: '12',
-            ti_vcv: '0.8',
+            vt: `${(weight * 4).toFixed(0)} a ${(weight * 8).toFixed(0)}`,
+            rr: '16 a 24',
+            peep: '5 a 10',
+            ti: '0.8 a 1',
         };
     } else if (reasons.includes('Insuficiência respiratória hipercápnica')) {
         suggestions = {
-            vt_vcv: (weight * 7).toFixed(0),
-            rr: '12',
-            peep: '6',
-            ti_vcv: '1.0',
+            vt: `${(weight * 6).toFixed(0)} a ${(weight * 8).toFixed(0)}`,
+            rr: '10 a 15',
+            peep: '5 a 8',
+            ti: '0.8 a 1',
         };
     } else if (reasons.includes('Rebaixamento de consciência')) {
         suggestions = {
-            vt_vcv: (weight * 8).toFixed(0),
-            rr: '15',
+            vt: `${(weight * 6).toFixed(0)} a ${(weight * 8).toFixed(0)}`,
+            rr: '12 a 20',
             peep: '5',
-            ti_vcv: '1.0',
+            ti: '0.8 a 1',
         };
-    }
+    } else if (reasons.includes('Parada cardiorrespiratória')) {
+        suggestions = {
+            vt: `${(weight * 6).toFixed(0)} a ${(weight * 8).toFixed(0)}`,
+            rr: '10',
+            peep: '5',
+            ti: '1.5 a 2',
+        };
+    } else if (reasons.includes('Pós-operatório')) {
+        suggestions = {
+            vt: `${(weight * 6).toFixed(0)} a ${(weight * 8).toFixed(0)}`,
+            rr: '12 a 18',
+            peep: '5',
+            ti: '0.8 a 1',
+        };
+    } else if (reasons.includes('Trauma')) {
+        suggestions = {
+            vt: `${(weight * 6).toFixed(0)} a ${(weight * 8).toFixed(0)}`,
+            rr: '12 a 20',
+            peep: '5 a 10',
+            ti: '0.8 a 1',
+        };
+    } 
 
     return suggestions;
 };
@@ -178,7 +220,9 @@ export const calculosService = {
     calculatePao2Fio2,
     calculateAnionGap,
     calculateAnionGapCorrected,
+    calculateDrivingPressure,
     interpretAcidBase,
+    interpetHipoxemia,
     getVentilationSuggestions,
     getGasometrySuggestions,
 };

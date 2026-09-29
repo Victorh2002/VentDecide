@@ -1,4 +1,4 @@
-import { useState, useContext } from 'react'
+import { useState, useContext } from 'react';
 import Botao from '../components/Botao';
 import InputTexto from '../components/InputTexto';
 import logo from '../assets/logoventdecide.png'
@@ -26,6 +26,8 @@ export const HomeScreen = () => {
     });
     const [visible, setVisible] = useState(false);
     const [visibleResetPassword, setVisibleResetPassword] = useState(false);
+
+    const [pdf, setPdf] = useState('');
 
     const { getColourElement, changeMode } = useContext(DarkThemeContext);
     const { login, logout } = useContext(AuthContext);
