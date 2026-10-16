@@ -291,6 +291,16 @@ export function FormGasometria(){
             be: casoAtual.be
         };
 
+        if (proximo === '/caso/5') {
+            atualizarDadosCaso({
+                na: null,
+                cl: null,
+                albumin: null,
+                anionGap: null,
+                anionGapCorrected: null
+            });
+        }
+
         setErrors(initialErrorState);
 
         let errorsAux = initialErrorState;
@@ -404,7 +414,7 @@ export function FormGasometria(){
                         <p style={styles.textDados}>Hipoxemia: {resultados.hipoxemia || 'N/A'}</p>
                     </div>
                     <div style={styles.containerBotao}>
-                        <Botao style={[styles.botao, {backgroundColor: getColourElement('button')}]} onClick={resultados.acidBaseStatus === 'Acidose Metabólica' ? () => handleProximo('/caso/4') : () => navigate('/caso/5')}> Próximo </Botao>
+                        <Botao style={[styles.botao, {backgroundColor: getColourElement('button')}]} onClick={resultados.acidBaseStatus === 'Acidose Metabólica' ? () => handleProximo('/caso/4') : () => handleProximo('/caso/5')}> Próximo </Botao>
                     </div>
                 </>
             }

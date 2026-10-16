@@ -260,7 +260,7 @@ export const MenuScreen = () => {
             <MenuOpcoes stylesBotao={styles.botaoMenu}/>
             <div style={styles.container}>
                 <Botao variant="contained" style={[styles.botaoTop, {backgroundColor: getColourElement('button')}]} onClick={handleNovoCaso}>
-                    Novo Caso de Estudo
+                    Novo Estudo de Caso
                 </Botao>
                 <div style={styles.separator}></div>
                 {casos.map((caso, index) => {

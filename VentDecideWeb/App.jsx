@@ -29,7 +29,7 @@ const router = createBrowserRouter([
         loader: async ({params}) => {
             try {
                 await authService.verifyToken(params);
-                return;  
+                return params;  
             } catch (error) {
                 throw redirect('/erro');
             }

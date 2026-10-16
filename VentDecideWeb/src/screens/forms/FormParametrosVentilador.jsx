@@ -27,6 +27,24 @@ export function FormParametrosVentilador(){
     const { casoAtual, atualizarDadosCaso, limparCaso, inserirCaso, atualizarCaso, handleDecimal } = useContext(CasoContext);
     const { getColourElement } = useContext(DarkThemeContext);
     const [suggestionText, setSuggestionText] = useState('');
+    const [suggestedProtocol, setSuggestedProtocol] = useState({
+        vtMin: null,
+        vtMax: null,
+        rrMin: null,
+        rrMax: null,
+        peep: null,
+        tiMin: null,
+        tiMax: null
+    });
+
+    const initialStateSuggestionsHelpertext = {
+        vt: "Campo Obrigatório",
+        rr: "Campo Obrigatório",
+        peep: "Campo Obrigatório",
+        ti: "Campo Obrigatório"
+    };
+
+    const [suggestionsHelpertext, setSuggestionsHelpertext] = useState(initialStateSuggestionsHelpertext);
     const [pdf, setPdf] = useState('');
     const [pdfBlob, setPdfBlob] = useState('');
     const [dp, setDp] = useState(casoAtual.dp);
@@ -479,7 +497,8 @@ export function FormParametrosVentilador(){
                 
                 if (casoAtual[key] instanceof Date) {
                     imprimirLinha(`${dicionarioCampos[key]}: ${casoAtual[key].toLocaleDateString('pt-BR')}`);
-                
+                } else if (key === 'pao2Fio2Ratio') {
+                    imprimirLinha(`${dicionarioCampos[key]}: ${casoAtual[key].toFixed(2)}`);
                 } else if (key === 'ventilationMode') {
                     imprimirLinha(`${dicionarioCampos[key]}: ${casoAtual[key].toUpperCase()}`);
                 
@@ -518,7 +537,11 @@ export function FormParametrosVentilador(){
                     } else if (key === 'anionGap') {
                         imprimirSeparador(); // Substitui o antigo <hr>
                         imprimirLinha(`Parâmetros de Ventilação`, true);
-                    } else {
+                    } else if (key === 'hipoxemia' && !casoAtual['anionGap']) {
+                        imprimirSeparador(); // Substitui o antigo <hr>
+                        imprimirLinha(`Parâmetros de Ventilação`, true);
+                    }   
+                     else {
                         imprimirSeparador(); // Substitui o antigo <hr>
                         imprimirLinha(`Gap Aniônico`, true);
                     }
@@ -645,6 +668,75 @@ export function FormParametrosVentilador(){
         }
     };
 
+    const handleVerify = () => {
+        if (suggestedProtocol === null) {
+            handleSalvar();
+            return;    
+        }
+
+        let text = "";
+
+        let suggestionsHelpertextAux = initialStateSuggestionsHelpertext;
+        let errorsAux = initialErrorStateVcv;
+        if (casoAtual.ventilationMode == 'pcv') {
+            errorsAux = initialErrorStatePcv;
+        }
+
+        if (Number(casoAtual.vt) < Number(suggestedProtocol.vtMin) || Number(casoAtual.vt) > Number(suggestedProtocol.vtMax)) {
+            suggestionsHelpertextAux.vt = `Fora do procolo sugerido (${suggestedProtocol.vtMin} a ${suggestedProtocol.vtMax} ml)`;
+            errorsAux.vt = true;
+            text += `O Volume Corrente (VT) está fora do protocolo sugerido pelo sistema, protocolo sugerido: ${suggestedProtocol.vtMin} a ${suggestedProtocol.vtMax} ml\n`;
+        }
+
+        if (Number(casoAtual.rr) < Number(suggestedProtocol.rrMin) || Number(casoAtual.rr) > Number(suggestedProtocol.rrMax)) {
+            suggestionsHelpertextAux.rr = `Fora do procolo sugerido (${suggestedProtocol.rrMin} a ${suggestedProtocol.rrMax} ipm)`;
+            errorsAux.rr = true;
+            text += `A Frequência Respiratória (RR) está fora do protocolo sugerido pelo sistema, protocolo sugerido: ${suggestedProtocol.rrMin} a ${suggestedProtocol.rrMax} ipm\n`;
+        }
+
+        if (Number(casoAtual.peep) !== Number(suggestedProtocol.peep)) {
+            suggestionsHelpertextAux.peep = `Fora do procolo sugerido (${suggestedProtocol.peep} cmH₂O)`;
+            errorsAux.peep = true;
+            text += `A PEEP está fora do protocolo sugerido pelo sistema, protocolo sugerido: ${suggestedProtocol.peep} cmH₂O\n`;
+        }
+
+        if (Number(casoAtual.ti) < Number(suggestedProtocol.tiMin) || Number(casoAtual.ti) > Number(suggestedProtocol.tiMax)) {
+            suggestionsHelpertextAux.ti = `Fora do procolo sugerido (${suggestedProtocol.tiMin} a ${suggestedProtocol.tiMax} segundos)`;
+            errorsAux.ti = true;
+            text += `O Tempo Inspiratório (Ti) está fora do protocolo sugerido pelo sistema, protocolo sugerido: ${suggestedProtocol.tiMin} a ${suggestedProtocol.tiMax} segundos\n`;
+        }
+
+        setErrors(errorsAux);
+        setSuggestionsHelpertext(suggestionsHelpertextAux);
+
+        if (text.length > 0) {
+            text += "\nPor favor alterar os campos citados acima.\n"   
+            text += "\n"   
+        }
+
+        if (casoAtual.ph) {
+            const extraSuggestions = calculosService.getGasometrySuggestions({
+                ph: casoAtual.ph,
+                paco2: casoAtual.paco2,
+                pao2Fio2Ratio: casoAtual.pao2Fio2Ratio
+            });
+
+            if (extraSuggestions.length > 0) {
+                text += 'Sugestões Adicionais (com base na Gasometria):\n\n';
+                text += extraSuggestions.join('\n');
+            }
+        }
+
+        setSuggestedProtocol(null);
+
+        setTextDialog({
+            title: 'Última verificação antes de salvar',
+            text: text,
+            action: ''
+        });
+        handleVisibleDialog();
+    };
+
     const handleCalcular = () => {
         errors.pplato = false;
         errors.peep = false;
@@ -677,24 +769,23 @@ export function FormParametrosVentilador(){
             });   
         }
 
+        const suggestionsMinMax = {
+            vtMin: suggestions.vt.split(" a ")[0],
+            vtMax: suggestions.vt.split(" a ")[1],
+            rrMin: suggestions.rr.split(" a ")[0],
+            rrMax: suggestions.rr.split(" a ")[1],
+            peep: suggestions.peep,
+            tiMin: suggestions.ti.split(" a ")[0],
+            tiMax: suggestions.ti.split(" a ")[1],
+        };
+
+        setSuggestedProtocol(suggestionsMinMax);
+
         let text = 'Com base nos dados fornecidos, aqui estão algumas recomendações como ponto de partida.\n\n';
 
-        text += `• Protocolo Sugerido: VT de ${suggestions.vt} ml, RR de ${suggestions.rr} ipm, PEEP de ${suggestions.peep} cmH₂O, Ti de ${suggestions.ti}.`; 
+        text += `• Protocolo Sugerido: VT de ${suggestions.vt} ml, RR de ${suggestions.rr} ipm, PEEP de ${suggestions.peep} cmH₂O, Ti de ${suggestions.ti} segundos.`; 
 
-        if (casoAtual.ph) {
-            const extraSuggestions = calculosService.getGasometrySuggestions({
-                ph: casoAtual.ph,
-                paco2: casoAtual.paco2,
-                pao2Fio2Ratio: casoAtual.pao2Fio2Ratio
-            });
-
-            if (extraSuggestions.length > 0) {
-                text += '\n\nSugestões Adicionais (com base na Gasometria):\n\n';
-                text += extraSuggestions.join('\n');
-            }
-        }
-
-        text += '\n\nO Driving Pressure (ΔP) será calculado no final após ter digitados os valores do Pplatô e PEEP.'
+        text += '\n\nO Driving Pressure (ΔP ou DP) será calculado no final após ter digitados os valores do Pplatô e PEEP.'
 
         setSuggestionText(text);
     }, []);
@@ -791,13 +882,13 @@ export function FormParametrosVentilador(){
                 {casoAtual.ventilationMode === "vcv" && 
                     <div>
                         <InputTexto
-                            label="Tempo Inspiratório (Ti)"
-                            placeholder="Digite o Ti"
-                            error={errors.ti ? true : false} 
-                            helperText={errors.ti ? "Campo obrigatório" : ''}
+                            label="Volume Corrente (VT)"
+                            placeholder="Digite o VT"
+                            error={errors.vt ? true : false} 
+                            helperText={errors.vt ? suggestionsHelpertext.vt : ''}
                             style={styles.inputTexto}
-                            value={String(casoAtual.ti || '').replace(".", ",")}
-                            onChange={(event) => atualizarDadosCaso({ ti: handleDecimal(event.target.value) })}
+                            value={String(casoAtual.vt || '')}
+                            onChange={(event) => atualizarDadosCaso({ vt: event.target.value })}
                         />
                         <InputTexto
                             label="Fluxo (L/min)"
@@ -807,6 +898,51 @@ export function FormParametrosVentilador(){
                             style={styles.inputTexto}
                             value={String(casoAtual.flow_vcv || '')}
                             onChange={(event) => atualizarDadosCaso({ flow_vcv: event.target.value })}
+                        />
+                        <InputTexto
+                            label="PEEP (cmH₂O)"
+                            placeholder="Digite a PEEP"
+                            error={errors.peep ? true : false} 
+                            helperText={errors.peep ? suggestionsHelpertext.peep : ''}
+                            style={styles.inputTexto}
+                            value={String(casoAtual.peep || '')}
+                            onChange={(event) => atualizarDadosCaso({ peep: event.target.value })}
+                        />
+                        <InputTexto
+                            label="Frequência Respiratória (RR)"
+                            placeholder="Digite a RR"
+                            error={errors.rr ? true : false} 
+                            helperText={errors.rr ? suggestionsHelpertext.rr : ''}
+                            style={styles.inputTexto}
+                            value={String(casoAtual.rr || '')}
+                            onChange={(event) => atualizarDadosCaso({ rr: event.target.value })}
+                        />
+                        <InputTexto
+                            label="Tempo Inspiratório (Ti)"
+                            placeholder="Digite o Ti"
+                            error={errors.ti ? true : false} 
+                            helperText={errors.ti ? suggestionsHelpertext.ti : ''}
+                            style={styles.inputTexto}
+                            value={String(casoAtual.ti || '').replace(".", ",")}
+                            onChange={(event) => atualizarDadosCaso({ ti: handleDecimal(event.target.value) })}
+                        />
+                        <InputTexto
+                            label="FiO₂ (%)"
+                            placeholder="Digite o FiO₂"
+                            error={errors.fio2_ventilation ? true : false} 
+                            helperText={errors.fio2_ventilation ? "Campo obrigatório" : ''}
+                            style={styles.inputTexto}
+                            value={String(casoAtual.fio2_ventilation || '')}
+                            onChange={(event) => atualizarDadosCaso({ fio2_ventilation: event.target.value })}
+                        />
+                        <InputTexto
+                            label="Trigger"
+                            placeholder="Digite o Trigger"
+                            error={errors.trigger ? true : false} 
+                            helperText={errors.trigger ? "Campo obrigatório" : ''}
+                            style={styles.inputTexto}
+                            value={String(casoAtual.trigger || '')}
+                            onChange={(event) => atualizarDadosCaso({ trigger: event.target.value })}
                         />
                         <InputTexto
                             label="Ppico (cmH₂O)"
@@ -831,15 +967,6 @@ export function FormParametrosVentilador(){
                 {casoAtual.ventilationMode === "pcv" && 
                     <div> 
                         <InputTexto
-                            label="Tempo Inspiratório (Ti)"
-                            placeholder="Digite o Ti"
-                            error={errors.ti ? true : false} 
-                            helperText={errors.ti ? "Campo obrigatório" : ''}
-                            style={styles.inputTexto}
-                            value={String(casoAtual.ti || '').replace(".", ",")}
-                            onChange={(event) => atualizarDadosCaso({ ti: handleDecimal(event.target.value) })}
-                        />
-                        <InputTexto
                             label="Pressão Inspiratória (PIP)"
                             placeholder="Digite a PIP"
                             error={errors.pip_pcv ? true : false} 
@@ -847,6 +974,60 @@ export function FormParametrosVentilador(){
                             style={styles.inputTexto}
                             value={String(casoAtual.pip_pcv || '')}
                             onChange={(event) => atualizarDadosCaso({ pip_pcv: event.target.value })}
+                        />
+                        <InputTexto
+                            label="Volume Corrente (VT)"
+                            placeholder="Digite o VT"
+                            error={errors.vt ? true : false} 
+                            helperText={errors.vt ? suggestionsHelpertext.vt : ''}
+                            style={styles.inputTexto}
+                            value={String(casoAtual.vt || '')}
+                            onChange={(event) => atualizarDadosCaso({ vt: event.target.value })}
+                        />
+                        <InputTexto
+                            label="PEEP (cmH₂O)"
+                            placeholder="Digite a PEEP"
+                            error={errors.peep ? true : false} 
+                            helperText={errors.peep ? suggestionsHelpertext.peep : ''}
+                            style={styles.inputTexto}
+                            value={String(casoAtual.peep || '')}
+                            onChange={(event) => atualizarDadosCaso({ peep: event.target.value })}
+                        />
+                        <InputTexto
+                            label="Frequência Respiratória (RR)"
+                            placeholder="Digite a RR"
+                            error={errors.rr ? true : false} 
+                            helperText={errors.rr ? suggestionsHelpertext.rr : ''}
+                            style={styles.inputTexto}
+                            value={String(casoAtual.rr || '')}
+                            onChange={(event) => atualizarDadosCaso({ rr: event.target.value })}
+                        />
+                        <InputTexto
+                            label="Tempo Inspiratório (Ti)"
+                            placeholder="Digite o Ti"
+                            error={errors.ti ? true : false} 
+                            helperText={errors.ti ? suggestionsHelpertext.ti : ''}
+                            style={styles.inputTexto}
+                            value={String(casoAtual.ti || '').replace(".", ",")}
+                            onChange={(event) => atualizarDadosCaso({ ti: handleDecimal(event.target.value) })}
+                        />
+                        <InputTexto
+                            label="FiO₂ (%)"
+                            placeholder="Digite o FiO₂"
+                            error={errors.fio2_ventilation ? true : false} 
+                            helperText={errors.fio2_ventilation ? "Campo obrigatório" : ''}
+                            style={styles.inputTexto}
+                            value={String(casoAtual.fio2_ventilation || '')}
+                            onChange={(event) => atualizarDadosCaso({ fio2_ventilation: event.target.value })}
+                        />
+                        <InputTexto
+                            label="Trigger"
+                            placeholder="Digite o Trigger"
+                            error={errors.trigger ? true : false} 
+                            helperText={errors.trigger ? "Campo obrigatório" : ''}
+                            style={styles.inputTexto}
+                            value={String(casoAtual.trigger || '')}
+                            onChange={(event) => atualizarDadosCaso({ trigger: event.target.value })}
                         />
                         <InputTexto
                             label="Ppico (cmH₂O)"
@@ -880,13 +1061,40 @@ export function FormParametrosVentilador(){
                             onChange={(event) => atualizarDadosCaso({ ps_psv: event.target.value })}
                         />
                         <InputTexto
-                            label="Ciclagem (%)"
-                            placeholder="Digite a Ciclagem"
-                            error={errors.ciclagem ? true : false} 
-                            helperText={errors.ciclagem ? "Campo obrigatório" : ''}
+                            label="Volume Corrente (VT)"
+                            placeholder="Digite o VT"
+                            error={errors.vt ? true : false} 
+                            helperText={errors.vt ? suggestionsHelpertext.vt : ''}
                             style={styles.inputTexto}
-                            value={String(casoAtual.ciclagem || '')}
-                            onChange={(event) => atualizarDadosCaso({ ciclagem: event.target.value })}
+                            value={String(casoAtual.vt || '')}
+                            onChange={(event) => atualizarDadosCaso({ vt: event.target.value })}
+                        />
+                        <InputTexto
+                            label="PEEP (cmH₂O)"
+                            placeholder="Digite a PEEP"
+                            error={errors.peep ? true : false} 
+                            helperText={errors.peep ? suggestionsHelpertext.peep : ''}
+                            style={styles.inputTexto}
+                            value={String(casoAtual.peep || '')}
+                            onChange={(event) => atualizarDadosCaso({ peep: event.target.value })}
+                        />
+                        <InputTexto
+                            label="Frequência Respiratória (RR)"
+                            placeholder="Digite a RR"
+                            error={errors.rr ? true : false} 
+                            helperText={errors.rr ? suggestionsHelpertext.rr : ''}
+                            style={styles.inputTexto}
+                            value={String(casoAtual.rr || '')}
+                            onChange={(event) => atualizarDadosCaso({ rr: event.target.value })}
+                        />
+                        <InputTexto
+                            label="Trigger"
+                            placeholder="Digite o Trigger"
+                            error={errors.trigger ? true : false} 
+                            helperText={errors.trigger ? "Campo obrigatório" : ''}
+                            style={styles.inputTexto}
+                            value={String(casoAtual.trigger || '')}
+                            onChange={(event) => atualizarDadosCaso({ trigger: event.target.value })}
                         />
                         <InputTexto
                             label="Rise Time"
@@ -897,53 +1105,26 @@ export function FormParametrosVentilador(){
                             value={String(casoAtual.riseTime || '').replace(".", ",")}
                             onChange={(event) => atualizarDadosCaso({ riseTime: handleDecimal(event.target.value) })}
                         />
+                        <InputTexto
+                            label="Ciclagem (%)"
+                            placeholder="Digite a Ciclagem"
+                            error={errors.ciclagem ? true : false} 
+                            helperText={errors.ciclagem ? "Campo obrigatório" : ''}
+                            style={styles.inputTexto}
+                            value={String(casoAtual.ciclagem || '')}
+                            onChange={(event) => atualizarDadosCaso({ ciclagem: event.target.value })}
+                        />
+                        <InputTexto
+                            label="FiO₂ (%)"
+                            placeholder="Digite o FiO₂"
+                            error={errors.fio2_ventilation ? true : false} 
+                            helperText={errors.fio2_ventilation ? "Campo obrigatório" : ''}
+                            style={styles.inputTexto}
+                            value={String(casoAtual.fio2_ventilation || '')}
+                            onChange={(event) => atualizarDadosCaso({ fio2_ventilation: event.target.value })}
+                        />
                     </div>
                 }
-                <InputTexto
-                    label="Volume Corrente (VT)"
-                    placeholder="Digite o VT"
-                    error={errors.vt ? true : false} 
-                    helperText={errors.vt ? "Campo obrigatório" : ''}
-                    style={styles.inputTexto}
-                    value={String(casoAtual.vt || '')}
-                    onChange={(event) => atualizarDadosCaso({ vt: event.target.value })}
-                />
-                <InputTexto
-                    label="Frequência Respiratória (RR)"
-                    placeholder="Digite a RR"
-                    error={errors.rr ? true : false} 
-                    helperText={errors.rr ? "Campo obrigatório" : ''}
-                    style={styles.inputTexto}
-                    value={String(casoAtual.rr || '')}
-                    onChange={(event) => atualizarDadosCaso({ rr: event.target.value })}
-                />
-                <InputTexto
-                    label="PEEP (cmH₂O)"
-                    placeholder="Digite a PEEP"
-                    error={errors.peep ? true : false} 
-                    helperText={errors.peep ? "Campo obrigatório" : ''}
-                    style={styles.inputTexto}
-                    value={String(casoAtual.peep || '')}
-                    onChange={(event) => atualizarDadosCaso({ peep: event.target.value })}
-                />
-                <InputTexto
-                    label="FiO₂ (%)"
-                    placeholder="Digite o FiO₂"
-                    error={errors.fio2_ventilation ? true : false} 
-                    helperText={errors.fio2_ventilation ? "Campo obrigatório" : ''}
-                    style={styles.inputTexto}
-                    value={String(casoAtual.fio2_ventilation || '')}
-                    onChange={(event) => atualizarDadosCaso({ fio2_ventilation: event.target.value })}
-                />
-                <InputTexto
-                    label="Trigger"
-                    placeholder="Digite o Trigger"
-                    error={errors.trigger ? true : false} 
-                    helperText={errors.trigger ? "Campo obrigatório" : ''}
-                    style={styles.inputTexto}
-                    value={String(casoAtual.trigger || '')}
-                    onChange={(event) => atualizarDadosCaso({ trigger: event.target.value })}
-                />
             </div>
             { (casoAtual.ventilationMode === 'vcv' || casoAtual.ventilationMode === 'pcv') &&
                 <div style={styles.containerBotao}>
@@ -963,13 +1144,16 @@ export function FormParametrosVentilador(){
             {dp && casoAtual.ventilationMode !== 'psv' &&
             <>
                 <div style={styles.resultsContainer}>
-                    <h1 style={styles.resultTitle}>DP: {dp}</h1>
+                    <h1 style={styles.resultTitle}>Driving Presure (DP): {dp}</h1>
                     {dp <= 14 && <p style={styles.textDados}>Dentro do alvo preferencial.</p>}
                     {dp > 14 && dp <= 16 && <p style={styles.textDados}>Merece atenção e reavaliação.</p>}
                     {dp > 16 && <p style={styles.textDados}>Bastante elevada, especialmente se associada a Pplatô alta ou VT alto.</p>}
+                    {dp > 14 && <p style={styles.textDados}>DP está alta acima de 15 cmH₂O, indica maior risco de lesão pulmonar induzida pelo ventilador.</p>}
+                    {dp > 14 && <p style={styles.textDados}>• Reduza o Volume Corrente (VC) ofertado para abaixa a pressão de platô e reduzir o estresse alveolar. Pode-se tolerar hipercapnia permissiva se necessário.</p>}
+                    {dp > 14 && <p style={styles.textDados}>• Reavalie a PEEP e ajuste-a para um nível ideal. Aumentar a PEEP só ajuda se melhorar o recrutamento e a complacência, se causar hiperdistensão, vai piorar a DP.</p>}
                 </div>
                 <div style={styles.containerBotao}>
-                    <Botao style={[styles.botao, {backgroundColor: getColourElement('button')}]} onClick={() => handleSalvar()}> Salvar </Botao>
+                    <Botao style={[styles.botao, {backgroundColor: getColourElement('button')}]} onClick={() => handleVerify()}> Salvar </Botao>
                 </div>
                 <div style={styles.containerBotao}>
                     <Botao style={[styles.botao, {backgroundColor: getColourElement('button')}]} onClick={() => handlePDF()}> Gerar PDF </Botao>

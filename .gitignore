@@ -43,6 +43,7 @@ build copy.gradle
 node_modules/
 npm-debug.log
 yarn-error.log
+VentDecideWeb/server.js
 
 # fastlane
 #

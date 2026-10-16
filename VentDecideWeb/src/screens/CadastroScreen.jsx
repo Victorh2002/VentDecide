@@ -1,6 +1,9 @@
 import { useState, useContext } from 'react';
 import { useNavigate } from 'react-router';
 import { MenuItem } from '@mui/material';
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import InputAdornment from '@mui/material/InputAdornment';
 import Botao from '../components/Botao';
 import BotaoVoltar from '../components/BotaoVoltar';
 import InputTexto from '../components/InputTexto';
@@ -32,12 +35,20 @@ export const CadastroScreen = ({}) => {
     }
 
     const [visible, setVisible] = useState(false);
+    const [visiblePassword, setVisiblePassword] = useState(false);
     const [errors, setErrors] = useState(initialErrorState);
+    const [passwordHelpertext, setPasswordHelpertext] = useState("Campo Obrigatório")
     const [dialogText, setDialogText] = useState({
         title: '',
         text: '',
         action: ''
     });
+    const [passwordRequisits, setPasswordRequisits] = useState({
+        upperCase: false,
+        lowerCase: false,
+        number: false,
+        symbol: false
+    })
 
     const windowHeight = window.innerHeight;
     const windowWidth = window.innerWidth;
@@ -108,6 +119,19 @@ export const CadastroScreen = ({}) => {
             color: getColourElement('text')
         },
         /** @type {import('react').CSSProperties} */
+        text: {
+            fontSize: 16,
+            marginTop: 30,
+            marginBottom: 0,
+            color: getColourElement('text')
+        },
+        /** @type {import('react').CSSProperties} */
+        textRequisitosSenha: {
+            fontSize: 16,
+            marginBottom: 0,
+            color: getColourElement('text')
+        },
+        /** @type {import('react').CSSProperties} */
         inputTexto: {
             /** @type {import('react').CSSProperties} */
             '.MuiOutlinedInput-root': {                             //Classe do elemento raiz do Input
@@ -121,9 +145,10 @@ export const CadastroScreen = ({}) => {
                 },
                 /** @type {import('react').CSSProperties} */
                 '& input': {
-                    backgroundColor: getColourElement('input'),     //Classe do Conteúdo do Input
-                    color: getColourElement('inputText')
-                }
+                    color: getColourElement('inputText')            //Classe do Conteúdo do Input
+                },
+                backgroundColor: getColourElement('input'),
+                paddingRight: 0
             },
             /** @type {import('react').CSSProperties} */
             'label.Mui-focused': {
@@ -132,6 +157,18 @@ export const CadastroScreen = ({}) => {
             /** @type {import('react').CSSProperties} */
             'label': {
                 color: getColourElement('placeholder')              //Classe do label não focado
+            },
+            /** @type {import('react').CSSProperties} */
+            '.MuiInputAdornment-root': {
+                minHeight: '100%',
+                backgroundColor: getColourElement('input'),     //Classe do Conteúdo do Input
+                /** @type {import('react').CSSProperties} */
+                '& button': {
+                    color: getColourElement('inputText'),
+                    padding: 0
+                },
+                paddingTop: 16.5,
+                paddingBottom: 16.5
             },
             marginTop: 30,
             width: '80%'
@@ -259,6 +296,18 @@ export const CadastroScreen = ({}) => {
         );
     }
 
+    const handleVisiblePassword = () => {
+        setVisiblePassword(!visiblePassword);
+    };
+
+    const handleMouseDownPassword = (event) => {
+        event.preventDefault();
+    };
+
+    const handleMouseUpPassword = (event) => {
+        event.preventDefault();
+    };
+
     const handleVisibleDialog = () => {
         setVisible(!visible);
     };
@@ -275,13 +324,14 @@ export const CadastroScreen = ({}) => {
             confirmPassword: confirmPassword
         };
 
+        setPasswordHelpertext("Campo Obrigatório");
         setErrors(initialErrorState);
 
         let errorsAux = initialErrorState;
         let temErro = false;
 
         for (const dado in dadosCadastro) {
-            if (dado === professionalId || dado === institution) {
+            if (dado === "professionalId" || dado === "institution") {
                 continue;
             }
 
@@ -294,9 +344,10 @@ export const CadastroScreen = ({}) => {
             }
         }
 
-        setErrors(errorsAux)
+        setErrors(errorsAux);
 
         if (temErro) {
+            console.log(errorsAux)
             handleVisibleDialog();
             setDialogText({
                 title: 'Erro',
@@ -307,10 +358,36 @@ export const CadastroScreen = ({}) => {
         }
 
         if (password !== confirmPassword) {
+            setPasswordHelpertext("Senhas não coincidem! Digite novamente para corrigir");
+            setErrors({...initialErrorState, password: true, confirmPassword: true});
             handleVisibleDialog();
             setDialogText({
                 title: 'Erro',
                 text: 'Senhas não coincidem, tente novamente.',
+                action: ''
+            })
+            return;
+        }
+
+        let weakPassword = false;
+
+        if (password.length < 8) {
+            weakPassword = true;
+        }
+        
+        for (const requisit in passwordRequisits) {
+            if (passwordRequisits[requisit] === false) {
+                weakPassword = true;
+            }
+        }
+
+        if (weakPassword) {
+            setPasswordHelpertext("Senha fraca, atenda aos requisitos pedidos");
+            setErrors({...initialErrorState, password: true, confirmPassword: true});
+            handleVisibleDialog();
+            setDialogText({
+                title: 'Erro',
+                text: 'Senha fraca, a senha deve ter 8 caracteres, uma letra maiúscula, uma letra minúscula, um número e um símbolo.',
                 action: ''
             })
             return;
@@ -345,6 +422,57 @@ export const CadastroScreen = ({}) => {
                 text: errorMessage
             })
         }
+    };
+
+    const handlePassword = (newPassword) => {
+        setPassword(newPassword);
+        const regex = {
+            upperCase: /[A-Z]/,
+            lowerCase: /[a-z]/,
+            number: /[0-9]/,
+            symbol: /[^A-Za-z0-9\u0020]/
+        }
+
+        let matched = {
+            upperCase: false,
+            lowerCase: false,
+            number: false,
+            symbol: false
+        }
+
+        if (newPassword.match(regex.upperCase)) {
+            matched.upperCase = true;
+        }
+
+        if (newPassword.match(regex.lowerCase)) {
+            matched.lowerCase = true;
+        }
+
+        if (newPassword.match(regex.number)) {
+            matched.number = true;
+        }
+
+        if (newPassword.match(regex.symbol)) {
+            matched.symbol = true;
+        }
+
+        if (!newPassword.match(regex.upperCase)) {
+            matched.upperCase = false;
+        }
+
+        if (!newPassword.match(regex.lowerCase)) {
+            matched.lowerCase = false;
+        }
+
+        if (!newPassword.match(regex.number)) {
+            matched.number = false;
+        }
+
+        if (!newPassword.match(regex.symbol)) {
+            matched.symbol = false;
+        }
+
+        setPasswordRequisits(matched);
     };
 
     return (
@@ -389,7 +517,7 @@ export const CadastroScreen = ({}) => {
                 </InputTexto>
                 <InputTexto 
                     id="select" 
-                    label="Função/Cargo"
+                    label="Profissão"
                     error={errors.role ? true : false} 
                     helperText={errors.role ? "Campo obrigatório" : ''}  
                     value={role} 
@@ -420,10 +548,64 @@ export const CadastroScreen = ({}) => {
                     <MenuItem disableRipple value={'enfermagem'}>Enfermagem</MenuItem>
                     <MenuItem disableRipple value={'outro'}>Outro</MenuItem>
                 </InputTexto>
-                <InputTexto label="Registro Professional" placeholder="Digite o Código" style={styles.inputTexto} value={professionalId} onChange={event => setProfessionalId(event.target.value)}/>
+                <InputTexto label="Registro Profissional" placeholder="Digite o Código" style={styles.inputTexto} value={professionalId} onChange={event => setProfessionalId(event.target.value)}/>
                 <InputTexto label="Instituição" placeholder="Digite o Nome da Instituição" style={styles.inputTexto} value={institution} onChange={event => setInstitution(event.target.value)}/>
-                <InputTexto error={errors.password ? true : false} helperText={errors.password ? "Campo obrigatório" : ''} label="Senha" type={"password"} placeholder="Digite a Senha" style={styles.inputTexto} value={password} onChange={event => setPassword(event.target.value)}/>
-                <InputTexto error={errors.confirmPassword ? true : false} helperText={errors.confirmPassword ? "Campo obrigatório" : ''} label="Confirmar Senha" type={"password"} placeholder="Digite novamente a Senha" style={styles.inputTexto} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)}/>
+                <InputTexto 
+                    error={errors.password ? true : false} 
+                    helperText={errors.password ? passwordHelpertext : ''}
+                    label="Senha" 
+                    type={ visiblePassword ? "text" : "password" }  
+                    placeholder="Digite a Senha" 
+                    style={styles.inputTexto} 
+                    value={password} 
+                    onChange={event => handlePassword(event.target.value)}
+                    slotProps={{
+                        input: {
+                            endAdornment: 
+                                <InputAdornment>
+                                    <Botao 
+                                        disableRipple={true} 
+                                        onClick={handleVisiblePassword}
+                                        onMouseDown={handleMouseDownPassword}
+                                        onMouseUp={handleMouseUpPassword}
+                                    >
+                                        { visiblePassword ? <Visibility /> : <VisibilityOff /> }
+                                    </Botao>
+                                </InputAdornment>,
+                        },
+                    }}
+                />
+                <p style={styles.text}>A senha precisa ter:</p>
+                <p style={{...styles.textRequisitosSenha, color: password.length >= 8 ? 'green': 'red'}}>• 8 caracteres</p>
+                <p style={{...styles.textRequisitosSenha, color: passwordRequisits.upperCase ? 'green': 'red'}}>• Uma letra maiúscula</p>
+                <p style={{...styles.textRequisitosSenha, color: passwordRequisits.lowerCase ? 'green': 'red'}}>• Uma letra minúscula</p>
+                <p style={{...styles.textRequisitosSenha, color: passwordRequisits.number ? 'green': 'red'}}>• Um número</p>
+                <p style={{...styles.textRequisitosSenha, color: passwordRequisits.symbol ? 'green': 'red'}}>• Um símbolo (Exemplo: *, -, _)</p>
+                <InputTexto 
+                    error={errors.confirmPassword ? true : false} 
+                    helperText={errors.confirmPassword ? passwordHelpertext : ''} 
+                    label="Confirmar Senha" 
+                    type={ visiblePassword ? "text" : "password" }  
+                    placeholder="Digite novamente a Senha" 
+                    style={styles.inputTexto} 
+                    value={confirmPassword} 
+                    onChange={event => setConfirmPassword(event.target.value)}
+                    slotProps={{
+                        input: {
+                            endAdornment: 
+                                <InputAdornment>
+                                    <Botao 
+                                        disableRipple={true} 
+                                        onClick={handleVisiblePassword}
+                                        onMouseDown={handleMouseDownPassword}
+                                        onMouseUp={handleMouseUpPassword}
+                                    >
+                                        { visiblePassword ? <Visibility /> : <VisibilityOff /> }
+                                    </Botao>
+                                </InputAdornment>,
+                        },
+                    }}
+                />
                 <div style={styles.containerBotao}>
                     <Botao variant="contained" style={[styles.botao, {backgroundColor: getColourElement('button')}]} onClick={handleCadastro}> Cadastrar-se </Botao>
                 </div>

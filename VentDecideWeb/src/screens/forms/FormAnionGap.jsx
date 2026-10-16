@@ -299,6 +299,9 @@ export function FormAnionGap(){
                         <h1 style={styles.resultTitle}>Resultados:</h1>
                         <p style={styles.textDados}>Gap Aniônico: {resultados.anionGap ? resultados.anionGap.toFixed(2) : 'N/A'}</p>
                         <p style={styles.textDados}>Gap Aniônico Corrigido: {resultados.anionGapCorrected ? resultados.anionGapCorrected.toFixed(2) : 'N/A'}</p>
+                        {resultados.anionGap < 8 && <p style={styles.textDados}>Gap Aniônico reduzido: Menor concentração de ânions não mensurados ou interferência na medição. Ex: Hipoalbuminemia, algumas paraproteinemias; mais raramente, interferências laboratoriais</p>}
+                        {resultados.anionGap >= 8 && resultados.anionGap <= 12 && <p style={styles.textDados}>Gap Aniônico normal: Perda de bicarbonato, geralmente acompanhada de aumento do cloro. Ex: Diarreia, acidose tubular renal, administração excessiva de solução salina.</p>}
+                        {resultados.anionGap > 12 && <p style={styles.textDados}>Gap Aniônico aumentado: Acúmulo de ânions não mensurado/ Ex: Acidose láctica, cetoacidose, insuficiência renal avançada.</p>}
                     </div>
                     <div style={styles.containerBotao}>
                         <Botao style={[styles.botao, {backgroundColor: getColourElement('button')}]} onClick={() => navigate('/caso/5')}> Próximo </Botao>

@@ -1,6 +1,9 @@
 import { useState, useContext } from 'react';
 import Botao from '../components/Botao';
 import InputTexto from '../components/InputTexto';
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import InputAdornment from '@mui/material/InputAdornment';
 import logo from '../assets/logoventdecide.png'
 import { DarkThemeContext } from '../contexts/DarkThemeContext';
 import AuthContext from '../contexts/AuthContext.js';
@@ -25,9 +28,16 @@ export const HomeScreen = () => {
         text: ''
     });
     const [visible, setVisible] = useState(false);
+    const [visiblePassword, setVisiblePassword] = useState(false);
     const [visibleResetPassword, setVisibleResetPassword] = useState(false);
 
-    const [pdf, setPdf] = useState('');
+    const windowHeight = window.innerHeight;
+    const windowWidth = window.innerWidth;
+
+    const [dimensions, setDimensions] = useState({
+        height: window.innerHeight,
+        width: window.innerWidth,
+    });
 
     const { getColourElement, changeMode } = useContext(DarkThemeContext);
     const { login, logout } = useContext(AuthContext);
@@ -35,6 +45,15 @@ export const HomeScreen = () => {
     const navigate = useNavigate();
 
     const styles = {
+        /** @type {import('react').CSSProperties} */
+        backgroundLandscape: {
+            display: 'flex',
+            height: '100vh',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: getColourElement('background')
+        },
         /**@type {import('react').CSSProperties} */
         botao: {
             borderRadius: 1,
@@ -64,9 +83,10 @@ export const HomeScreen = () => {
                 },
                 /** @type {import('react').CSSProperties} */
                 '& input': {
-                    backgroundColor: getColourElement('input'),     //Classe do Conteúdo do Input
-                    color: getColourElement('inputText')
-                }
+                    color: getColourElement('inputText')            //Classe do Conteúdo do Input
+                },
+                backgroundColor: getColourElement('input'),  
+                paddingRight: 0
             },
             /** @type {import('react').CSSProperties} */
             'label.Mui-focused': {
@@ -75,6 +95,16 @@ export const HomeScreen = () => {
             /** @type {import('react').CSSProperties} */
             'label': {
                 color: getColourElement('placeholder')              //Classe do label não focado
+            },
+            /** @type {import('react').CSSProperties} */
+            '.MuiInputAdornment-root': {
+                minHeight: '100%',
+                backgroundColor: getColourElement('input'),         //Classe do Conteúdo do Input
+                /** @type {import('react').CSSProperties} */
+                '& button': {
+                    color: getColourElement('inputText'),
+                    padding: 0
+                },
             },
             marginTop: 15,
             width: '70%'
@@ -101,8 +131,27 @@ export const HomeScreen = () => {
         }       
     };
 
+    window.addEventListener("resize", () => {
+        setDimensions({
+            height: window.innerHeight,
+            width: window.innerWidth
+        })
+    });
+
     const handleVisibleDialog = () => {
         setVisible(!visible);
+    };
+
+    const handleVisiblePassword = () => {
+        setVisiblePassword(!visiblePassword);
+    };
+
+    const handleMouseDownPassword = (event) => {
+        event.preventDefault();
+    };
+
+    const handleMouseUpPassword = (event) => {
+        event.preventDefault();
     };
 
     const handleVisibleDialogResetPassword = () => {
@@ -161,12 +210,56 @@ export const HomeScreen = () => {
         navigate("/cadastro");
     };
 
+    if (dimensions.width > dimensions.height) {
+        return (
+            <div style={styles.backgroundLandscape}>
+                <h1 style={{color: getColourElement('text')}}>POR FAVOR USAR O CELULAR EM PÉ</h1>
+            </div>
+        );
+    }
+
     return (
         <div style={styles.container}>
             <img src={logo} style={styles.imagemLogo}/>
-            <InputTexto id='email' error={errors.email ? true : false} helperText={errors.email ? "Verifique o email digitado" : ''} variant='outlined' label='Email' value={email} style={styles.inputTexto} placeholder="Digite o Email" onChange={e => setEmail(e.target.value)}/>
+            <InputTexto 
+                id='email' 
+                error={errors.email ? true : false} 
+                helperText={errors.email ? "Verifique o email digitado" : ''} 
+                variant='outlined' 
+                label='Email' 
+                value={email} 
+                style={styles.inputTexto} 
+                placeholder="Digite o Email" 
+                onChange={e => setEmail(e.target.value)}
+            />
             <br></br>
-            <InputTexto id='password' error={errors.password ? true : false} helperText={errors.password ? "Verifique a senha digitada" : ''} type={"password"} variant='outlined' label='Password' value={password} style={styles.inputTexto} placeholder="Digite a Senha" onChange={e => setPassword(e.target.value)}/>
+            <InputTexto 
+                id='password' 
+                error={errors.password ? true : false} 
+                helperText={errors.password ? "Verifique a senha digitada" : ''} 
+                type={ visiblePassword ? "text" : "password" } 
+                variant='outlined' 
+                label='Password' 
+                value={password} 
+                style={styles.inputTexto} 
+                placeholder="Digite a Senha" 
+                onChange={e => setPassword(e.target.value)}
+                slotProps={{
+                    input: {
+                        endAdornment: 
+                            <InputAdornment>
+                                <Botao 
+                                    disableRipple={true} 
+                                    onClick={handleVisiblePassword}
+                                    onMouseDown={handleMouseDownPassword}
+                                    onMouseUp={handleMouseUpPassword}
+                                >
+                                    { visiblePassword ? <Visibility /> : <VisibilityOff /> }
+                                </Botao>
+                            </InputAdornment>,
+                    },
+                }}
+            />
             <br></br>
             <div style={styles.containerBotoes}>
                 <Botao variant="contained" style={[styles.botao, {backgroundColor: getColourElement('loginButton')}]} onClick={() => handleLogin()}>
