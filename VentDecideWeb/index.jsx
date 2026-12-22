@@ -6,18 +6,18 @@ import App from './App'
 
 createRoot(document.getElementById('root')).render(
     <StrictMode>
-        {/* {!isMobile && !isTablet ?  */}
-        { !isDesktop && !isMobile?
-        <div className='containerProhibitedUser'>
-            <h1 className='prohibitedUser'>
-                Por enquanto o VentDecide está disponível só para Celulares!
-                <br/>
-                Utilize um navegador móvel para acessar.
-                <br/>
-                Obrigado pela Compreensão.
-            </h1>
-        </div>
-        :
-        <App />}
+        {!isMobile && !isTablet ?
+            <div className='containerProhibitedUser'>
+                <h1 className='prohibitedUser'>
+                    Por enquanto o VentDecide está disponível só para Celulares!
+                    <br/>
+                    Utilize um navegador móvel para acessar.
+                    <br/>
+                    Obrigado pela Compreensão.
+                </h1>
+            </div>
+            :
+            <App />
+        }
     </StrictMode>,
 )

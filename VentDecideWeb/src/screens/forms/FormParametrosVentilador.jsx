@@ -32,7 +32,8 @@ export function FormParametrosVentilador(){
         vtMax: null,
         rrMin: null,
         rrMax: null,
-        peep: null,
+        peepMin: null,
+        peepMax: null,
         tiMin: null,
         tiMax: null
     });
@@ -694,10 +695,19 @@ export function FormParametrosVentilador(){
             text += `A Frequência Respiratória (RR) está fora do protocolo sugerido pelo sistema, protocolo sugerido: ${suggestedProtocol.rrMin} a ${suggestedProtocol.rrMax} ipm\n`;
         }
 
-        if (Number(casoAtual.peep) !== Number(suggestedProtocol.peep)) {
-            suggestionsHelpertextAux.peep = `Fora do procolo sugerido (${suggestedProtocol.peep} cmH₂O)`;
-            errorsAux.peep = true;
-            text += `A PEEP está fora do protocolo sugerido pelo sistema, protocolo sugerido: ${suggestedProtocol.peep} cmH₂O\n`;
+        if (suggestedProtocol.peepMax === undefined) {
+            if (Number(casoAtual.peepMin) !== Number(suggestedProtocol.peepMin)) {
+                suggestionsHelpertextAux.peep = `Fora do procolo sugerido (${suggestedProtocol.peepMin} cmH₂O)`;
+                errorsAux.peep = true;
+                text += `A PEEP está fora do protocolo sugerido pelo sistema, protocolo sugerido: ${suggestedProtocol.peepMin} cmH₂O\n`;
+            }
+
+        } else {
+            if (Number(casoAtual.peep) < Number(suggestedProtocol.peepMin) || Number(casoAtual.peep) > Number(suggestedProtocol.peepMax)) {
+                suggestionsHelpertextAux.peep = `Fora do procolo sugerido (${suggestedProtocol.peepMin} a ${suggestedProtocol.peepMax} cmH₂O)`;
+                errorsAux.peep = true;
+                text += `A PEEP está fora do protocolo sugerido pelo sistema, protocolo sugerido: ${suggestedProtocol.peepMin} a ${suggestedProtocol.peepMax} cmH₂O\n`;
+            }
         }
 
         if (Number(casoAtual.ti) < Number(suggestedProtocol.tiMin) || Number(casoAtual.ti) > Number(suggestedProtocol.tiMax)) {
@@ -774,7 +784,8 @@ export function FormParametrosVentilador(){
             vtMax: suggestions.vt.split(" a ")[1],
             rrMin: suggestions.rr.split(" a ")[0],
             rrMax: suggestions.rr.split(" a ")[1],
-            peep: suggestions.peep,
+            peepMin: suggestions.peep.split(" a ")[0],
+            peepMax: suggestions.peep.split(" a ")[1],
             tiMin: suggestions.ti.split(" a ")[0],
             tiMax: suggestions.ti.split(" a ")[1],
         };
